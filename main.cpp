@@ -1,5 +1,6 @@
 #include "khaibao.h"
 #include "XuLiVat_Tu.h" 
+#include "XuLiNhan_Vien.h"
 
 const char* MENU_CHINH[] = {
     "Luu va Thoat chuong trinh",
@@ -8,12 +9,14 @@ const char* MENU_CHINH[] = {
     "Quan ly Hoa don"
 };
 const int SO_MUC = sizeof(MENU_CHINH) / sizeof(MENU_CHINH[0]);
-//a
-//A1
+//a11
 int main() {
     PTRVATTU dsvt; 
     KhoiTaoCay(dsvt); 
-
+    
+	DS_NHANVIEN dsnv;
+    dsnv.soluong = 0;
+    
     int chon;
     do{
     	system("cls");
@@ -36,7 +39,7 @@ int main() {
 
         switch(chon) {
             case 1: MenuVatTu(dsvt); break;
-            case 2: cout << "Dang xay dung Nhan Vien...\n"; break;
+            case 2: MenuNhanVien(dsnv); break;
             case 3: cout << "Dang xay dung Hoa Don...\n"; break;
             case 0: cout << "Thoat chuong trinh...\n"; break;
             default: cout << "Lua chon sai!\n";
