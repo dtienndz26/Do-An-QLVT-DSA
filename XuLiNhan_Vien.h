@@ -135,7 +135,7 @@ void InDanhSachNhanVien(DS_NHANVIEN dsnv) {
 //Xoa Nhan Vien
 void XoaNhanVien(DS_NHANVIEN &dsnv) {
     if (dsnv.soluong == 0) {
-        cout << "\n=> Danh sach hien dang trong!\n";
+        cout << "\n=> Danh sach hien dang trong\n";
         system("pause");
         return;
     }
@@ -191,21 +191,30 @@ void XoaNhanVien(DS_NHANVIEN &dsnv) {
 }
 
 //Sua nhan vien
-void HieuChinhNhanVien(DS_NHANVIEN &dsnv) {
+void HieuChinhNhanVien(DS_NHANVIEN &dsnv){
     if (dsnv.soluong == 0) {
-        cout << "\n=> Danh sach hien dang trong!\n";
+        cout << "\n=> Danh sach hien dang trong\n";
         system("pause");
         return;
     }
+    
     system("cls");
     InDanhSachNhanVien(dsnv);
-
+    cout << "\n=> Nhan phim [ESC] de HUY, hoac phim bat ky de tiep tuc hieu chinh";
+    char key = _getch(); 
+    if (key == 27) { 
+        return; 
+    }
     char maSua[11]; 
-	maSua[0] = '\0';
-    cout << "\n=> Nhap Ma NV can hieu chinh (Nhan Enter de huy thao tac): ";
+    maSua[0] = '\0';
+    cout << "\n=> Nhap Ma NV muon sua: "; 
     NhapMa(maSua, 10);
-    if (strlen(maSua) == 0) 
-		return;
+    
+    if(strlen(maSua) == 0){
+        cout << "\n=> Loi: Ma nhan vien khong duoc de trong!\n";
+        system("pause");
+        return;
+    }
 
     int viTri = TimKiemNhanVien(dsnv, maSua);
     if (viTri == -1) {
@@ -213,30 +222,34 @@ void HieuChinhNhanVien(DS_NHANVIEN &dsnv) {
         system("pause");
         return;
     }
+    
     cout << "\n----- THONG TIN HIEN TAI -----\n";
     cout << "Ho: " << dsnv.ds[viTri]->HO << "\nTen: " << dsnv.ds[viTri]->TEN << "\nPhai: " << dsnv.ds[viTri]->PHAI << endl;
     cout << "--------------------------\n";
+    
     NHANVIEN* nvSua = dsnv.ds[viTri];
     
-    for (int i = viTri; i < dsnv.soluong - 1; i++) {
+    for(int i = viTri; i < dsnv.soluong - 1; i++){
         dsnv.ds[i] = dsnv.ds[i + 1];
     }
     dsnv.soluong--; 
-    //kh de rong
+    // Khong de rong
     cout << "Nhap Ho moi (Khong duoc rong): ";
     do { 
         NhapChuoi(nvSua->HO, 49); 
     } while (strlen(nvSua->HO) == 0);
     
-	//kh de rong
+    // Khong de rong
     cout << "\nNhap Ten moi: ";
-    do{ 
+    do { 
         NhapChuoi(nvSua->TEN, 19); 
-    }while(strlen(nvSua->TEN) == 0);
+    } while(strlen(nvSua->TEN) == 0);
     
     cout << "\nNhap Phai moi (Nam/Nu): ";
     NhapChuoi(nvSua->PHAI, 4);
+    
     ThemNhanVien(dsnv, nvSua);
+    
     cout << "\n=> Hieu chinh thanh cong.\n";
     system("pause");
 }
