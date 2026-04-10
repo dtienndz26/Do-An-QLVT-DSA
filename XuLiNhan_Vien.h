@@ -7,9 +7,9 @@
 #include "XuLiNhap.h" 
 //Tim nhan vien theo MANV
 
-int TimKiemNhanVien(DS_NHANVIEN dsnv, char* maNV) {
+int TimKiemNhanVien(DS_NHANVIEN dsnv, char* maNV){
     for(int i = 0; i < dsnv.soluong; i++){
-        if (_stricmp(dsnv.ds[i]->MANV, maNV) == 0) {
+        if (_stricmp(dsnv.ds[i]->MANV, maNV) == 0){
             return i; 
         }
     }
@@ -17,7 +17,7 @@ int TimKiemNhanVien(DS_NHANVIEN dsnv, char* maNV) {
 }
 
 //Ham so sanh theo ten -> ho
-int SoSanhTenHo(NHANVIEN* nv1, NHANVIEN* nv2) {
+int SoSanhTenHo(NHANVIEN* nv1, NHANVIEN* nv2){
 
     int cmpTen = _stricmp(nv1->TEN, nv2->TEN);
 
@@ -29,7 +29,7 @@ int SoSanhTenHo(NHANVIEN* nv1, NHANVIEN* nv2) {
 
 }
 // sap xep chen(insertion sort)
-int TimViTriChen(DS_NHANVIEN &dsnv, NHANVIEN* nvMoi) {
+int TimViTriChen(DS_NHANVIEN &dsnv, NHANVIEN* nvMoi){
     for (int i = 0; i < dsnv.soluong; i++) {
         if (SoSanhTenHo(dsnv.ds[i], nvMoi) > 0) {
             return i; 
@@ -111,7 +111,7 @@ void NhapDSNhanVien(DS_NHANVIEN &dsnv){
 
 
 //In DANH SACH
-void InDanhSachNhanVien(DS_NHANVIEN dsnv) {
+void InDanhSachNhanVien(DS_NHANVIEN dsnv){
     if (dsnv.soluong == 0) {
         cout << "\nDanh sach nhan vien hien dang trong" << endl;
         return;
