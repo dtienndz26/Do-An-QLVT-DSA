@@ -13,3 +13,4 @@ Vật tư chưa xử lí xóa khi đã lập hóa đơn
 Đã có update menu hiệu chỉnh/xóa của vật tư
 
 Cần update hóa đơn
+
