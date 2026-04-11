@@ -7,10 +7,11 @@ const char* MENU_CHINH[] = {
     "Luu va Thoat chuong trinh",
     "Quan ly Vat tu",
     "Quan ly Nhan vien",
-    "Quan ly Hoa don"
+    "Quan ly Hoa don",
+    "Thong ke"
 };
 const int SO_MUC = sizeof(MENU_CHINH) / sizeof(MENU_CHINH[0]);
-//a111
+//a1111
 int main() {
     PTRVATTU dsvt; 
     KhoiTaoCay(dsvt); 
@@ -22,7 +23,7 @@ int main() {
     do{
     	system("cls");
         cout << "\n===============================";
-        cout << "\n          MENU CHINH           ";
+        cout << "\n          MENU CHINH            ";
         cout << "\n===============================\n";
         
         for (int i = 1; i < SO_MUC; i++) {
@@ -35,15 +36,21 @@ int main() {
         cin >> chon;
         
         if (cin.fail()) {
-            cin.clear(); cin.ignore(1000, '\n'); continue;
+            cin.clear(); cin.ignore(1000, '\n'); 
+            cout << "=> Loi: Vui long nhap so!\n"; 
+            system("pause");
+            continue;
         }
-
+//a1
         switch(chon) {
-            case 1: MenuVatTu(dsvt); break;
+            case 1: MenuVatTu(dsvt, dsnv); break;
             case 2: MenuNhanVien(dsnv); break;
             case 3: MenuHoaDon(dsnv, dsvt); break;
+            case 4: break;
             case 0: cout << "Thoat chuong trinh...\n"; break;
-            default: cout << "Lua chon sai!\n";
+            default: 
+                cout << "=> Lua chon sai! Vui long chon tu 0 - " << SO_MUC - 1 << endl;
+                system("pause"); // D?ng l?i cho user d?c l?i
         }
     }while (chon != 0);
     

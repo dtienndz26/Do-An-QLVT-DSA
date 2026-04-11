@@ -108,6 +108,21 @@ void SapXepMangTheoTen(PTRVATTU mangPhu[], int soLuong) {
     }
 }
 
+bool CheckVatTuDaLapHD(DS_NHANVIEN &dsnv, char* maVT) {
+    for (int i = 0; i < dsnv.soluong; i++) {
+        PTRHOADON p = dsnv.ds[i]->dshd;
+        while (p != NULL) {
+            for (int j = 0; j < p->data.dscthd.soluong; j++){ //duyet qua dscthd
+                if (strcmp(p->data.dscthd.ds[j].MAVT, maVT) == 0) {
+                    return true; //tim thay vattu da lap hd
+                }
+            }
+            p = p->next;
+        }
+    }
+    return false;
+}
+
 void XuatDanhSachVatTu(PTRVATTU root) {
     if (root == NULL) {
         cout << "\n=> Kho vat tu dang rong!\n";
@@ -120,43 +135,98 @@ void XuatDanhSachVatTu(PTRVATTU root) {
     ChuyenCaySangMang(root, mangPhu, soLuong);
     SapXepMangTheoTen(mangPhu, soLuong);
 
-    cout << left << setw(15) << "Ma VT" << setw(35) << "Ten Vat Tu" << setw(15) << "DVT" << setw(15) << "SL Ton" << endl;
+    cout << left << setw(15) << "Ma VT" << setw(50) << "Ten Vat Tu" << setw(15) << "DVT" << setw(15) << "SL Ton" << endl;
     cout << setfill('-') << setw(80) << "-" << setfill(' ') << endl;
 
     for (int i = 0; i < soLuong; i++) {
         cout << left << setw(15) << mangPhu[i]->data.MAVT 
-             << setw(35) << mangPhu[i]->data.TENVT 
+             << setw(50) << mangPhu[i]->data.TENVT 
              << setw(15) << mangPhu[i]->data.DVT 
              << setw(15) << mangPhu[i]->data.SLTON << endl;
     }
 }
 
+void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n) {
+    if (root != NULL) {
+        DoCayVaoMang(root->left, arr, n);
+        arr[n++] = &(root->data);
+        DoCayVaoMang(root->right, arr, n);
+    }
+}
+
+VATTU* ChonVatTuDong(PTRVATTU root) {
+    if (root == NULL) return NULL;
+
+    VATTU* arrVT[1000]; 
+    int n = 0;
+    DoCayVaoMang(root, arrVT, n);
+
+    int chon = 0;
+    while (true) {
+        system("cls");
+        cout << "============= CHON VAT TU MUA/BAN =============" << endl;
+        cout << "=> Dung mui ten [LEN] | [XUONG] de di chuyen." << endl;
+        cout << "=> 	 [ENTER]: Chon | [ESC]: Quay lai" << endl;
+        cout << "-----------------------------------------------" << endl;
+        
+        for (int i = 0; i < n; i++) {
+            if(i == chon){
+                cout << "   >> [ " << setw(10) << left << arrVT[i]->MAVT 
+                     << " | " << setw(20) << left << arrVT[i]->TENVT 
+                     << " | Ton: " << arrVT[i]->SLTON << " ] <<" << endl;
+            } else { 
+                cout << "      " << setw(10) << left << arrVT[i]->MAVT 
+                     << " | " << setw(20) << left << arrVT[i]->TENVT 
+                     << " | Ton: " << arrVT[i]->SLTON << endl;
+            }
+        }
+        cout << "===============================================" << endl;
+
+        char key = _getch();
+        if (key == -32 || key == 224) { 
+            key = _getch(); 
+            if (key == 72) { // Mui ten LEN
+                if (chon > 0) chon--;
+                else chon = n - 1;
+            } else if (key == 80) { // Mui ten XUONG
+                if (chon < n - 1) chon++;
+                else chon = 0; 
+            }
+        } else if (key == 13) { // ENTER
+            return arrVT[chon]; 
+        } else if (key == 27) { // ESC
+            return NULL; 
+        }
+    }
+}
 // Hieu chinh vattu
-void HieuChinhVatTu(PTRVATTU root) {
-    char maSua[11];
-    maSua[0] = '\0';
-    cout << "Nhap ma Vat Tu can chinh sua: ";
-    NhapMa(maSua, 10);
-    
-    PTRVATTU p = TimKiemVatTu(root, maSua);
-    if (p == NULL) {
-        cout << "\n=> Loi: Khong tim thay ma Vat Tu " << maSua << "!\n";
+void HieuChinhVatTu(PTRVATTU &root) {
+    VATTU* vtSelected = ChonVatTuDong(root);
+    if (vtSelected == NULL) {
+        cout << "\n=> Da huy thao tac hieu chinh.\n";
         return;
     }
-    
-    cout << "\n--- THONG TIN CU ---";
-    cout << "\nTen hien tai: " << p->data.TENVT;
-    cout << "\nDVT hien tai: " << p->data.DVT;
-    cout << "\nSL Ton (Khong duoc phep sua): " << p->data.SLTON;
-    
-    cout << "\n\n--- NHAP THONG TIN MOI ---";
-    cout << "\nSua Ten VT: ";
-    NhapChuoi(p->data.TENVT, 49); 
-    
-    cout << "\nSua DVT: ";
-    NhapChuoi(p->data.DVT, 19);
-    
-    cout << "\n\n=> Da cap nhat thanh cong thong tin!\n";
+    system("cls");
+    cout << "--- HIEU CHINH VAT TU ---" << endl;
+    cout << "Ma VT: " << vtSelected->MAVT << " (Khong duoc sua ma)" << endl;
+    cout << "Ten VT cu: " << vtSelected->TENVT << endl;
+    cout << "Don vi tinh cu: " << vtSelected->DVT << endl;
+    cout << "-------------------------" << endl;
+
+    cout << "Nhap Ten VT moi: ";
+    char tenMoi[31] = "";
+    NhapChuoi(tenMoi, 30);
+    if (strlen(tenMoi) > 0) 
+		strcpy(vtSelected->TENVT, tenMoi);
+
+    cout << "Nhap Don vi tinh moi: ";
+    char dvtMoi[11] = "";
+    NhapChuoi(dvtMoi, 10);
+    if (strlen(dvtMoi) > 0) 
+		strcpy(vtSelected->DVT, dvtMoi);
+
+    cout << "\n=> Da hieu chinh vat tu thanh cong!\n";
+    system("pause");
 }
 
 //Xoa vat tu
@@ -183,15 +253,46 @@ void XoaVatTu(PTRVATTU &root, char* maXoa, bool &thanhCong) {
     else {
         thanhCong = true;
         PTRVATTU q = root;
-        if (root->left == NULL) root = root->right;
-        else if (root->right == NULL) root = root->left;
-        else TimNodeTheMang(root->right, q);
+        if (root->left == NULL) 
+			root = root->right;
+        else if (root->right == NULL) 
+			root = root->left;
+        else 
+			TimNodeTheMang(root->right, q);
         delete q;
     }
 }
 
+void XoaVatTuVoiMenu(PTRVATTU &root, DS_NHANVIEN &dsnv){
+    VATTU* vtSelected = ChonVatTuDong(root); 
+
+    if (vtSelected == NULL) {
+        cout << "\n=> Da huy thao tac xoa.\n";
+        return;
+    }
+    if (CheckVatTuDaLapHD(dsnv, vtSelected->MAVT)) {
+        cout << "\n[!] KHONG THE XOA, VAT TU DA LAP HOA DON.\n";
+        system("pause");
+        return;
+    }
+
+    char maXoa[11];
+    strcpy(maXoa, vtSelected->MAVT);
+    
+    cout << "\nBan co chac chan muon xoa vat tu [" << vtSelected->TENVT << "]? (Y/N): ";
+    char c = _getch();
+    if (toupper(c) == 'Y') {
+        bool thanhCong = false;
+        XoaVatTu(root, maXoa, thanhCong);
+        if (thanhCong) cout << "\n=> Da xoa vat tu thanh cong!\n";
+    } else {
+        cout << "\n=> Huy xoa.\n";
+    }
+    system("pause");
+}
+
 // ==================== MENU VAT TU ====================
-void MenuVatTu(PTRVATTU &root) {
+void MenuVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv) {
     int choice;
     while (true) {
         system("cls");
@@ -217,26 +318,10 @@ void MenuVatTu(PTRVATTU &root) {
                 system("pause");
                 break;
             case 3:
-                system("cls");
-                cout << "--- HIEU CHINH VAT TU ---" << endl;
                 HieuChinhVatTu(root);
-                system("pause");
-                break;
-            case 4: {
-                system("cls");
-                cout << "--- XOA VAT TU ---" << endl;
-                char maXoa[11];
-                maXoa[0] = '\0';
-                cout << "Nhap ma VT can xoa: ";
-                NhapMa(maXoa, 10);
-                
-                if (strlen(maXoa) > 0) {
-                    bool thanhCong = false;
-                    XoaVatTu(root, maXoa, thanhCong);
-                    if(thanhCong) cout << "\n=> Da xoa vat tu thanh cong!\n";
-                    else cout << "\n=> Loi: Khong tim thay ma vat tu nay trong he thong!\n";
-                }
-                system("pause");
+            	break;
+            case 4:{
+                XoaVatTuVoiMenu(root, dsnv);
                 break;
             }
             case 0:

@@ -97,60 +97,60 @@ int ChonNhanVienDong(DS_NHANVIEN &dsnv) {
 }
 
 ////////
-//Chuyen cay sang mang tam
-void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n) {
-    if (root != NULL) {
-        DoCayVaoMang(root->left, arr, n);
-        arr[n++] = &(root->data);
-        DoCayVaoMang(root->right, arr, n);
-    }
-}
-
-VATTU* ChonVatTuDong(PTRVATTU root) {
-    if (root == NULL) return NULL;
-
-    VATTU* arrVT[1000]; 
-    int n = 0;
-    DoCayVaoMang(root, arrVT, n);
-
-    int chon = 0;
-    while (true) {
-        system("cls");
-        cout << "============= CHON VAT TU MUA/BAN =============" << endl;
-        cout << "=> Dung mui ten [LEN] | [XUONG] de di chuyen." << endl;
-        cout << "=> 	 [ENTER]: Chon | [ESC]: Quay lai" << endl;
-        cout << "-----------------------------------------------" << endl;
-        
-        for (int i = 0; i < n; i++) {
-            if(i == chon){
-                cout << "   >> [ " << setw(10) << left << arrVT[i]->MAVT 
-                     << " | " << setw(20) << left << arrVT[i]->TENVT 
-                     << " | Ton: " << arrVT[i]->SLTON << " ] <<" << endl;
-            } else { 
-                cout << "      " << setw(10) << left << arrVT[i]->MAVT 
-                     << " | " << setw(20) << left << arrVT[i]->TENVT 
-                     << " | Ton: " << arrVT[i]->SLTON << endl;
-            }
-        }
-        cout << "===============================================" << endl;
-
-        char key = _getch();
-        if (key == -32 || key == 224) { 
-            key = _getch(); 
-            if (key == 72) { // Mui ten LEN
-                if (chon > 0) chon--;
-                else chon = n - 1;
-            } else if (key == 80) { // Mui ten XUONG
-                if (chon < n - 1) chon++;
-                else chon = 0; 
-            }
-        } else if (key == 13) { // ENTER
-            return arrVT[chon]; 
-        } else if (key == 27) { // ESC
-            return NULL; 
-        }
-    }
-}
+////Chuyen cay sang mang tam
+//void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n) {
+//    if (root != NULL) {
+//        DoCayVaoMang(root->left, arr, n);
+//        arr[n++] = &(root->data);
+//        DoCayVaoMang(root->right, arr, n);
+//    }
+//}
+//
+//VATTU* ChonVatTuDong(PTRVATTU root) {
+//    if (root == NULL) return NULL;
+//
+//    VATTU* arrVT[1000]; 
+//    int n = 0;
+//    DoCayVaoMang(root, arrVT, n);
+//
+//    int chon = 0;
+//    while (true) {
+//        system("cls");
+//        cout << "============= CHON VAT TU MUA/BAN =============" << endl;
+//        cout << "=> Dung mui ten [LEN] | [XUONG] de di chuyen." << endl;
+//        cout << "=> 	 [ENTER]: Chon | [ESC]: Quay lai" << endl;
+//        cout << "-----------------------------------------------" << endl;
+//        
+//        for (int i = 0; i < n; i++) {
+//            if(i == chon){
+//                cout << "   >> [ " << setw(10) << left << arrVT[i]->MAVT 
+//                     << " | " << setw(20) << left << arrVT[i]->TENVT 
+//                     << " | Ton: " << arrVT[i]->SLTON << " ] <<" << endl;
+//            } else { 
+//                cout << "      " << setw(10) << left << arrVT[i]->MAVT 
+//                     << " | " << setw(20) << left << arrVT[i]->TENVT 
+//                     << " | Ton: " << arrVT[i]->SLTON << endl;
+//            }
+//        }
+//        cout << "===============================================" << endl;
+//
+//        char key = _getch();
+//        if (key == -32 || key == 224) { 
+//            key = _getch(); 
+//            if (key == 72) { // Mui ten LEN
+//                if (chon > 0) chon--;
+//                else chon = n - 1;
+//            } else if (key == 80) { // Mui ten XUONG
+//                if (chon < n - 1) chon++;
+//                else chon = 0; 
+//            }
+//        } else if (key == 13) { // ENTER
+//            return arrVT[chon]; 
+//        } else if (key == 27) { // ESC
+//            return NULL; 
+//        }
+//    }
+//}
 
 void NhapChiTietHoaDon(DS_CT_HOADON &dsct, char loai, PTRVATTU &root){
 	dsct.soluong = 0;

@@ -5,6 +5,9 @@
 #include <iomanip>
 #include "khaibao.h" 
 #include "XuLiNhap.h" 
+
+
+void InDanhSachNhanVien(DS_NHANVIEN dsnv);
 //Tim nhan vien theo MANV
 
 int TimKiemNhanVien(DS_NHANVIEN dsnv, char* maNV){
@@ -192,7 +195,7 @@ void XoaNhanVien(DS_NHANVIEN &dsnv) {
 
 //Sua nhan vien
 void HieuChinhNhanVien(DS_NHANVIEN &dsnv){
-    if (dsnv.soluong == 0) {
+    if(dsnv.soluong == 0){
         cout << "\n=> Danh sach hien dang trong\n";
         system("pause");
         return;
@@ -241,9 +244,9 @@ void HieuChinhNhanVien(DS_NHANVIEN &dsnv){
     
     // Khong de rong
     cout << "\nNhap Ten moi: ";
-    do { 
+    do{ 
         NhapChuoi(nvSua->TEN, 19); 
-    } while(strlen(nvSua->TEN) == 0);
+    }while(strlen(nvSua->TEN) == 0);
     
     cout << "\nNhap Phai moi (Nam/Nu): ";
     NhapChuoi(nvSua->PHAI, 4);
