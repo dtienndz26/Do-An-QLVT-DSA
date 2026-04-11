@@ -9,6 +9,7 @@ Cần update thêm nhân viên và vật tư
 Vật tư chưa xử lí xóa khi đã lập hóa đơn
 
 11/4/2026:
+
 Đã có update menu hiệu chỉnh/xóa của vật tư
 
 Cần update hóa đơn
