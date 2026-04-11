@@ -14,3 +14,11 @@ Vật tư chưa xử lí xóa khi đã lập hóa đơn
 
 Cần update hóa đơn
 
+1h 12/4/2026:
+
+Update full phần hóa đơn/thống kê
+
+Chưa update menu hiệu chỉnh/xóa của ql nhân viên
+
+
+
