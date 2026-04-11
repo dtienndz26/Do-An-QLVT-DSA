@@ -1,10 +1,14 @@
+#ifndef KHAIBAO_H
+#define KHAIBAO_H
+
 #pragma once
+
 #include <iostream>
 #include <cstdlib>
 #include <ctime>
 #include <cstring>
 #include <fstream>
-#include<sstream>
+#include <sstream>
 #include <stdio.h>
 #include <iomanip>
 #include <conio.h>
@@ -42,13 +46,16 @@ struct DS_CT_HOADON{
 
 // ctruc hoa don(dslk don)
 struct date{
-    int day; int month; int year;
+    int day; 
+	int month; 
+	int year;
 };
 
 struct HOADON{
     char SOHD[21];
     date ngaylap;
-    char loai; 
+    char loai;
+    float trigiaHD;
     DS_CT_HOADON dscthd;
 };
 
@@ -73,4 +80,10 @@ struct DS_NHANVIEN {
     NHANVIEN* ds[MAX_NV]; 
 };
 
+// ctruc thong ke top 10 doanh thu (Mang tam)
+struct DoanhThuVT {
+    char MAVT[11];
+    float doanhthu;
+};
 
+#endif

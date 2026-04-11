@@ -11,7 +11,7 @@ const char* MENU_CHINH[] = {
     "Thong ke"
 };
 const int SO_MUC = sizeof(MENU_CHINH) / sizeof(MENU_CHINH[0]);
-//a1111
+//a112
 int main() {
     PTRVATTU dsvt; 
     KhoiTaoCay(dsvt); 
@@ -41,13 +41,13 @@ int main() {
             system("pause");
             continue;
         }
-//a1
+//a1q
         switch(chon) {
             case 1: MenuVatTu(dsvt, dsnv); break;
             case 2: MenuNhanVien(dsnv); break;
             case 3: MenuHoaDon(dsnv, dsvt); break;
-            case 4: break;
-            case 0: cout << "Thoat chuong trinh...\n"; break;
+            case 4: MenuThongKe(dsnv, dsvt); break;
+            case 0: cout << "Thoat chuong trinh\n"; break;
             default: 
                 cout << "=> Lua chon sai! Vui long chon tu 0 - " << SO_MUC - 1 << endl;
                 system("pause"); // D?ng l?i cho user d?c l?i

@@ -1,0 +1,39 @@
+VT0074
+Op Lung Marvell
+Cai
+205
+
+VT1002
+Quat Mini Tich Dien
+Cai
+100
+
+VT1010
+Giay Da Banh
+Doi
+55
+
+VT0130
+Ao Khoac Nike
+Cai
+35
+
+VT2021
+Vo 200 trang
+Cai
+104
+
+VT0043
+But Bi Thien Long
+Cai
+130
+
+VT0094
+May Tinh Lenovo
+Cai
+105
+
+VT1005
+Sac Du Phong Pisen
+Cai
+200
