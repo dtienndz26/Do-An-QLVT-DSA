@@ -24,5 +24,5 @@ Cần up nhập loại hđ: chỉ nhân n, x(thường tự thành hoa), kh nh�
 
 Cần update nhập đơn giá và VAT(chỉ cho nhập số)
 
-Cần up chọn số hđ để in
+
 
