@@ -24,5 +24,13 @@ Cần up nhập loại hđ: chỉ nhân n, x(thường tự thành hoa), kh nh�
 
 Cần update nhập đơn giá và VAT(chỉ cho nhập số)
 
+10 12/4:
+
+Up loại hđ
+
+
+
+
+
 
 
