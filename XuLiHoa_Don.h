@@ -416,12 +416,12 @@ void InHoaDon(DS_NHANVIEN &dsnv, PTRVATTU dsvt){
                     
                     cout << setw(25) << left << tenVTTam  // In ra Ten VT thay vi Ma VT
                          << setw(10) << left << ct.SOLUONG 
-                         << setw(15) << left << fixed << setprecision(2) << ct.DONGIA
-                         << setw(15) << left << trigia << endl;
+                         << setw(15) << left << fixed << setprecision(0) << ct.DONGIA
+                         << setw(15) << left << fixed << setprecision(0) << trigia << endl;
                 }
                 
                 cout << "-----------------------------------------------------------------------\n";  
-                cout << "Tong tri gia cua hoa don: " << fixed << setprecision(2) << tongTrigia << " VND" << endl;
+                cout << "Tong tri gia cua hoa don: " << fixed << setprecision(0) << tongTrigia << " VND" << endl;
                 system("pause");
                 return;         
             }

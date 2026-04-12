@@ -45,7 +45,7 @@ int main() {
             system("pause");
             continue;
         }
-//a1q12222
+//a
         switch(chon){
             case 1: MenuVatTu(dsvt, dsnv); break;
             case 2: MenuNhanVien(dsnv); break;
