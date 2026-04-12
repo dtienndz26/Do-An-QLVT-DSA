@@ -1,0 +1,63 @@
+5
+DCCN074
+Nguyen Thanh
+Phat
+Nam
+1
+HD001
+12
+4
+2026
+N
+550000
+1
+VT0074
+10
+50000
+10
+DCCN142
+Vo Truc Mai
+Anh
+Nu
+1
+HD002
+15
+4
+2026
+X
+259200
+1
+VT1002
+2
+120000
+8
+DCCN021
+Tran Thao
+Vy
+Nu
+0
+DCCN245
+Pham Bao
+Long
+Nam
+1
+HD003
+10
+5
+2026
+X
+545000
+2
+VT1010
+1
+450000
+10
+VT2021
+5
+10000
+0
+DCCN017
+Nguyen Cong
+Minh
+Nam
+0

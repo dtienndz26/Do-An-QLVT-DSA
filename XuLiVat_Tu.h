@@ -24,15 +24,15 @@ PTRVATTU TaoNodeVatTu(VATTU vt) {
     return p;
 }
 
-void ThemNodeVaoCay(PTRVATTU &root, VATTU vt) {
-    if (root == NULL) {
+void ThemNodeVaoCay(PTRVATTU &root, VATTU vt){
+    if(root == NULL){
         root = TaoNodeVatTu(vt);
     }
-    else {
-        if (strcmp(vt.MAVT, root->data.MAVT) < 0) {
+    else{
+        if(strcmp(vt.MAVT, root->data.MAVT) < 0){
             ThemNodeVaoCay(root->left, vt);
         }
-        else if (strcmp(vt.MAVT, root->data.MAVT) > 0) {
+        else if(strcmp(vt.MAVT, root->data.MAVT) > 0){
             ThemNodeVaoCay(root->right, vt);
         }
     }
@@ -87,7 +87,7 @@ void NhapVatTu(PTRVATTU &root) {
 
 //in ds vattu tang dan theo ten
 // tao mang phu
-void ChuyenCaySangMang(PTRVATTU root, PTRVATTU mangPhu[], int &soLuong) {
+void ChuyenCaySangMang(PTRVATTU root, PTRVATTU mangPhu[], int &soLuong){
     if (root != NULL) {
         ChuyenCaySangMang(root->left, mangPhu, soLuong);
         mangPhu[soLuong] = root;
@@ -96,10 +96,10 @@ void ChuyenCaySangMang(PTRVATTU root, PTRVATTU mangPhu[], int &soLuong) {
     }
 }
 
-void SapXepMangTheoTen(PTRVATTU mangPhu[], int soLuong) {
+void SapXepMangTheoTen(PTRVATTU mangPhu[], int soLuong){
     for (int i = 0; i < soLuong - 1; i++) {
         for (int j = i + 1; j < soLuong; j++) {
-            if (strcmp(mangPhu[i]->data.TENVT, mangPhu[j]->data.TENVT) > 0) {
+            if (strcmp(mangPhu[i]->data.TENVT, mangPhu[j]->data.TENVT) > 0){
                 PTRVATTU temp = mangPhu[i];
                 mangPhu[i] = mangPhu[j];
                 mangPhu[j] = temp;
@@ -108,7 +108,7 @@ void SapXepMangTheoTen(PTRVATTU mangPhu[], int soLuong) {
     }
 }
 
-bool CheckVatTuDaLapHD(DS_NHANVIEN &dsnv, char* maVT) {
+bool CheckVatTuDaLapHD(DS_NHANVIEN &dsnv, char* maVT){
     for (int i = 0; i < dsnv.soluong; i++) {
         PTRHOADON p = dsnv.ds[i]->dshd;
         while (p != NULL) {
@@ -123,7 +123,7 @@ bool CheckVatTuDaLapHD(DS_NHANVIEN &dsnv, char* maVT) {
     return false;
 }
 
-void XuatDanhSachVatTu(PTRVATTU root) {
+void XuatDanhSachVatTu(PTRVATTU root){
     if (root == NULL) {
         cout << "\n=> Kho vat tu dang rong!\n";
         return;
@@ -138,7 +138,7 @@ void XuatDanhSachVatTu(PTRVATTU root) {
     cout << left << setw(15) << "Ma VT" << setw(50) << "Ten Vat Tu" << setw(15) << "DVT" << setw(15) << "SL Ton" << endl;
     cout << setfill('-') << setw(80) << "-" << setfill(' ') << endl;
 
-    for (int i = 0; i < soLuong; i++) {
+    for(int i = 0; i < soLuong; i++){
         cout << left << setw(15) << mangPhu[i]->data.MAVT 
              << setw(50) << mangPhu[i]->data.TENVT 
              << setw(15) << mangPhu[i]->data.DVT 
@@ -146,7 +146,7 @@ void XuatDanhSachVatTu(PTRVATTU root) {
     }
 }
 
-void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n) {
+void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n){
     if (root != NULL) {
         DoCayVaoMang(root->left, arr, n);
         arr[n++] = &(root->data);
@@ -183,7 +183,7 @@ VATTU* ChonVatTuDong(PTRVATTU root) {
         cout << "===============================================" << endl;
 
         char key = _getch();
-        if (key == -32 || key == 224) { 
+        if (key == -32 || key == 224){ 
             key = _getch(); 
             if (key == 72) { // Mui ten LEN
                 if (chon > 0) chon--;
@@ -200,7 +200,7 @@ VATTU* ChonVatTuDong(PTRVATTU root) {
     }
 }
 // Hieu chinh vattu
-void HieuChinhVatTu(PTRVATTU &root) {
+void HieuChinhVatTu(PTRVATTU &root){
     VATTU* vtSelected = ChonVatTuDong(root);
     if (vtSelected == NULL) {
         cout << "\n=> Da huy thao tac hieu chinh.\n";
