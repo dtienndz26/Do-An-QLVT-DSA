@@ -12,7 +12,7 @@ const char* MENU_CHINH[] = {
     "Thong ke"
 };
 const int SO_MUC = sizeof(MENU_CHINH) / sizeof(MENU_CHINH[0]);
-//a11222
+//a112222
 int main() {
     PTRVATTU dsvt; 
     KhoiTaoCay(dsvt); 
@@ -45,7 +45,7 @@ int main() {
             system("pause");
             continue;
         }
-//a
+//a1
         switch(chon){
             case 1: MenuVatTu(dsvt, dsnv); break;
             case 2: MenuNhanVien(dsnv); break;

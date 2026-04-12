@@ -85,7 +85,7 @@ void NhapVatTu(PTRVATTU &root) {
     }
 }
 
-//in ds vattu tang dan theo ten
+//in ds vattu tang dan theo ten quick srt
 // tao mang phu
 void ChuyenCaySangMang(PTRVATTU root, PTRVATTU mangPhu[], int &soLuong){
     if (root != NULL) {
@@ -96,15 +96,34 @@ void ChuyenCaySangMang(PTRVATTU root, PTRVATTU mangPhu[], int &soLuong){
     }
 }
 
-void SapXepMangTheoTen(PTRVATTU mangPhu[], int soLuong){
-    for (int i = 0; i < soLuong - 1; i++) {
-        for (int j = i + 1; j < soLuong; j++) {
-            if (strcmp(mangPhu[i]->data.TENVT, mangPhu[j]->data.TENVT) > 0){
-                PTRVATTU temp = mangPhu[i];
-                mangPhu[i] = mangPhu[j];
-                mangPhu[j] = temp;
-            }
+void Sort(PTRVATTU A[], int q, int r){
+    PTRVATTU temp;
+    int i = q;
+    int j = r;
+    
+    char x[50];
+    strcpy(x, A[(q + r) / 2]->data.TENVT); 
+
+    do{
+        while (strcmp(A[i]->data.TENVT, x) < 0) i++; 
+        while (strcmp(A[j]->data.TENVT, x) > 0) j--; 
+        
+        if(i <= j){
+            temp = A[i];
+            A[i] = A[j];
+            A[j] = temp;
+            i++; 
+            j--;
         }
+    }while(i <= j);
+    if(q < j) 
+        Sort(A, q, j);
+    if(i < r)
+        Sort(A, i, r);
+}
+void SapXepMangTheoTen(PTRVATTU mangPhu[], int soLuong){
+    if(soLuong > 1){
+        Sort(mangPhu, 0, soLuong - 1); 
     }
 }
 
