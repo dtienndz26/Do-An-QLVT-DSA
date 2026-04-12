@@ -20,13 +20,6 @@ Update full phần hóa đơn/thống kê
 
 Chưa update menu hiệu chỉnh/xóa của ql nhân viên
 
-Cần up nhập loại hđ: chỉ nhân n, x(thường tự thành hoa), kh nhận phím khác
-
-Cần update nhập đơn giá và VAT(chỉ cho nhập số)
-
-10 12/4:
-
-Up loại hđ
 
 
 
