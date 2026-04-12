@@ -13,7 +13,6 @@ const char* MENU_CHINH[] = {
 };
 const int SO_MUC = sizeof(MENU_CHINH) / sizeof(MENU_CHINH[0]);
 //a112222
-//123123
 int main() {
     PTRVATTU dsvt; 
     KhoiTaoCay(dsvt); 
