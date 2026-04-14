@@ -238,7 +238,7 @@ void HieuChinhVatTu(PTRVATTU &root){
     if (strlen(tenMoi) > 0) 
 		strcpy(vtSelected->TENVT, tenMoi);
 
-    cout << "Nhap Don vi tinh moi: ";
+    cout << "\nNhap Don vi tinh moi: ";
     char dvtMoi[11] = "";
     NhapChuoi(dvtMoi, 10);
     if (strlen(dvtMoi) > 0) 

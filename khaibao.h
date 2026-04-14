@@ -59,7 +59,7 @@ struct HOADON{
     DS_CT_HOADON dscthd;
 };
 
-struct NodeHOADON {
+struct NodeHOADON{
     HOADON data;
     NodeHOADON* next;
 };
@@ -67,7 +67,7 @@ typedef NodeHOADON* PTRHOADON;
 
 // ctruc nhan vien(mang con tro)
 #define MAX_NV 500
-struct NHANVIEN {
+struct NHANVIEN{
     char MANV[11];
     char HO[50];
     char TEN[20];
@@ -75,13 +75,13 @@ struct NHANVIEN {
     PTRHOADON dshd;
 };
 
-struct DS_NHANVIEN {
+struct DS_NHANVIEN{
     int soluong; 
     NHANVIEN* ds[MAX_NV]; 
 };
 
 // ctruc thong ke top 10 doanh thu (Mang tam)
-struct DoanhThuVT {
+struct DoanhThuVT{
     char MAVT[11];
     float doanhthu;
 };

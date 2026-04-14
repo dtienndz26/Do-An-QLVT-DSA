@@ -407,7 +407,6 @@ void InHoaDon(DS_NHANVIEN &dsnv, PTRVATTU dsvt){
                     tongTrigia += trigia;
                     
                     //tim ten vt
-                    // Thành dòng này:
 					PTRVATTU vtNode = TimKiemVatTu(dsvt, ct.MAVT);
                     char tenVTTam[50] = "Loi: Khong ton tai";
                     if (vtNode != NULL) {
