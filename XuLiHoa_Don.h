@@ -52,49 +52,49 @@ bool KiemTraTrungHD(DS_NHANVIEN dsnv, char sohd[]){
     return false;
 }
 
-
-int ChonNhanVienDong(DS_NHANVIEN &dsnv) {
-    if (dsnv.soluong == 0) return -1; 
-    
-    int chon = 0; 
-    
-    while (true) {
-        system("cls");
-        cout << "============= CHON NHAN VIEN LAP HOA DON =============" << endl;
-        cout << "=> Dung mui ten [LEN]/[XUONG] de di chuyen." << endl;
-        cout << "=> Nhan [ENTER] de chon, [ESC] de quay lai." << endl;
-        cout << "------------------------------------------------------" << endl;
-        
-        for (int i = 0; i < dsnv.soluong; i++) {
-            if (i == chon) {
-                // Dong duoc highlight
-                cout << "   >> [ " << setw(10) << left << dsnv.ds[i]->MANV 
-                     << " | " << dsnv.ds[i]->HO << " " << dsnv.ds[i]->TEN << " ] <<" << endl;
-            } else {
-                // Dong binh thuong
-                cout << "      " << setw(10) << left << dsnv.ds[i]->MANV 
-                     << " | " << dsnv.ds[i]->HO << " " << dsnv.ds[i]->TEN << endl;
-            }
-        }
-        cout << "======================================================" << endl;
-
-        char key = _getch();
-        if (key == -32 || key == 224) { 
-            key = _getch(); 
-            if (key == 72) { // Mui ten LEN
-                if (chon > 0) chon--;
-                else chon = dsnv.soluong - 1; 
-            } else if (key == 80) { // Mui ten XUONG
-                if (chon < dsnv.soluong - 1) chon++;
-                else chon = 0; 
-            }
-        } else if (key == 13) { // ENTER
-            return chon; 
-        } else if (key == 27) { // ESC
-            return -1; 
-        }
-    }
-}
+//
+//int ChonNhanVienDong(DS_NHANVIEN &dsnv) {
+//    if (dsnv.soluong == 0) return -1; 
+//    
+//    int chon = 0; 
+//    
+//    while (true) {
+//        system("cls");
+//        cout << "============= CHON NHAN VIEN LAP HOA DON =============" << endl;
+//        cout << "=> Dung mui ten [LEN]/[XUONG] de di chuyen." << endl;
+//        cout << "=> Nhan [ENTER] de chon, [ESC] de quay lai." << endl;
+//        cout << "------------------------------------------------------" << endl;
+//        
+//        for (int i = 0; i < dsnv.soluong; i++) {
+//            if (i == chon) {
+//                // Dong duoc highlight
+//                cout << "   >> [ " << setw(10) << left << dsnv.ds[i]->MANV 
+//                     << " | " << dsnv.ds[i]->HO << " " << dsnv.ds[i]->TEN << " ] <<" << endl;
+//            } else {
+//                // Dong binh thuong
+//                cout << "      " << setw(10) << left << dsnv.ds[i]->MANV 
+//                     << " | " << dsnv.ds[i]->HO << " " << dsnv.ds[i]->TEN << endl;
+//            }
+//        }
+//        cout << "======================================================" << endl;
+//
+//        char key = _getch();
+//        if (key == -32 || key == 224) { 
+//            key = _getch(); 
+//            if (key == 72) { // Mui ten LEN
+//                if (chon > 0) chon--;
+//                else chon = dsnv.soluong - 1; 
+//            } else if (key == 80) { // Mui ten XUONG
+//                if (chon < dsnv.soluong - 1) chon++;
+//                else chon = 0; 
+//            }
+//        } else if (key == 13) { // ENTER
+//            return chon; 
+//        } else if (key == 27) { // ESC
+//            return -1; 
+//        }
+//    }
+//}
 
 ////////
 ////Chuyen cay sang mang tam
@@ -263,30 +263,33 @@ void TaoHoaDon(DS_NHANVIEN &dsnv, PTRVATTU &root){
             system("pause");
             continue; 
         }
-
-        
-        system("cls");
-        cout << "--- NHAP THONG TIN HOA DON ---" << endl;
-        cout << "=> Nhan vien thuc hien: " << dsnv.ds[vitriNV]->HO << " " << dsnv.ds[vitriNV]->TEN << endl;
-        cout << "------------------------------" << endl;
-
         char sohd[21]; 
         sohd[0] = '\0';
+        
         while(true){
-		    cout << "Nhap So Hoa Don: ";
-		    NhapMa(sohd, 20);
-		
-		    if(strlen(sohd) == 0){
-		        cout << "=> Loi: So hoa don khong duoc de trong\n";
-		        continue;
-		    }
+            system("cls"); 
+            cout << "--- NHAP THONG TIN HOA DON ---" << endl;
+            cout << "=> Nhan vien thuc hien: " << dsnv.ds[vitriNV]->HO << " " << dsnv.ds[vitriNV]->TEN << endl;
+            cout << "------------------------------" << endl;
 
-			if(KiemTraTrungHD(dsnv, sohd)){
-			    cout << "=> Hoa don da ton tai!\n";
-			    continue;
-			}
-		    break;
-		}
+            cout << "Nhap So Hoa Don(Nhan 0 de thoat): ";
+            NhapMa(sohd, 20);
+        	if (strcmp(sohd, "0") == 0) {
+        		return; 
+    		}
+            if(strlen(sohd) == 0){
+                cout << "=> Loi: So hoa don khong duoc de trong(Nhan bat ki de tiep tuc)";
+                _getch(); 
+                continue; 
+            }
+
+            if(KiemTraTrungHD(dsnv, sohd)){
+                cout << "\n=> Hoa don da ton tai. Nhan bat ki de tiep tuc.";
+                _getch(); 
+                continue; 
+            }
+            break;
+        }
         
         int day, month, year;
         cout << "\nNhap ngay lap (dd/mm/yyyy): ";
@@ -384,7 +387,7 @@ void InHoaDon(DS_NHANVIEN &dsnv, PTRVATTU dsvt){
             if(strcmp(p->data.SOHD, sohd) == 0){
                 system("cls"); 
                 // in tt hoa don
-                cout << "\n===== HOA DON =====\n";
+                cout << "\n==================== HOA DON ====================\n";
                 cout << "So hoa don: " << p->data.SOHD << endl;
                 cout << "Ngay/Thang/Nam : " << p->data.ngaylap.day << "/"
                                             << p->data.ngaylap.month << "/"
@@ -428,7 +431,6 @@ void InHoaDon(DS_NHANVIEN &dsnv, PTRVATTU dsvt){
         }
     }
     
-    // Loi ban viet cuc chuan, chi nen them clear man hinh de UI muot hon
     cout << "\n=> Loi: Khong tim thay hoa don mang ma '" << sohd << "'.\n";
     system("pause");
 }

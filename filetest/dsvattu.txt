@@ -6,7 +6,7 @@ Cai
 VT0043
 But Bi Thien Long
 Cai
-130
+120
 VT1002
 Quat Mini Tich Dien
 Cai

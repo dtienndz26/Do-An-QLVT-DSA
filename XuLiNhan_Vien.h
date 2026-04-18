@@ -135,62 +135,102 @@ void InDanhSachNhanVien(DS_NHANVIEN dsnv){
     cout << "Tong cong: " << dsnv.soluong << " nhan vien.\n";
 }
 
+int ChonNhanVienDong(DS_NHANVIEN &dsnv){
+    if (dsnv.soluong == 0) return -1; 
+    
+    int chon = 0; 
+    
+    while(true){
+        system("cls");
+        cout << "============= CHON NHAN VIEN LAP HOA DON =============" << endl;
+        cout << "=> Dung mui ten [LEN]/[XUONG] de di chuyen." << endl;
+        cout << "=> Nhan [ENTER] de chon, [ESC] de quay lai." << endl;
+        cout << "------------------------------------------------------" << endl;
+        
+        for(int i = 0; i < dsnv.soluong; i++){
+            if (i == chon) {
+                // Dong duoc highlight
+                cout << "   >> [ " << setw(10) << left << dsnv.ds[i]->MANV 
+                     << " | " << dsnv.ds[i]->HO << " " << dsnv.ds[i]->TEN << " ] <<" << endl;
+            } else {
+                // Dong binh thuong
+                cout << "      " << setw(10) << left << dsnv.ds[i]->MANV 
+                     << " | " << dsnv.ds[i]->HO << " " << dsnv.ds[i]->TEN << endl;
+            }
+        }
+        cout << "======================================================" << endl;
+
+        char key = _getch();
+        if (key == -32 || key == 224) { 
+            key = _getch(); 
+            if (key == 72) { // Mui ten LEN
+                if (chon > 0) 
+					chon--;
+                else 
+					chon = dsnv.soluong - 1; 
+            } else if (key == 80) { // Mui ten XUONG
+                if (chon < dsnv.soluong - 1) chon++;
+                else chon = 0; 
+            }
+        }else if(key == 13){ // ENTER
+            return chon; 
+        }else if(key == 27){ // ESC
+            return -1; 
+        }
+    }
+}
+
 //Xoa Nhan Vien
 void XoaNhanVien(DS_NHANVIEN &dsnv) {
+    // 1. Ki?m tra danh sách tr?ng
     if (dsnv.soluong == 0) {
         cout << "\n=> Danh sach hien dang trong\n";
         system("pause");
         return;
     }
 
-    system("cls");
-    InDanhSachNhanVien(dsnv);
+    while (true) {
+        // 2. S? d?ng hàm ch?n nhân viên d?ng
+        int viTri = ChonNhanVienDong(dsnv);
 
-    cout << "\n=> Nhan phim [ESC] de HUY, hoac phim bat ky de tiep tuc xoa";
-    char key = _getch(); 
-    if (key == 27) { 
-        return; 
-    }
-
-    char maXoa[11]; maXoa[0] = '\0';
-    cout << "\n=> Nhap Ma NV can xoa: ";
-    NhapMa(maXoa, 10);
-    
-    if (strlen(maXoa) == 0) {
-        cout << "\n=> Loi: Ma nhan vien khong duoc de trong\n";
-        system("pause");
-        return;
-    }
-
-    int viTri = TimKiemNhanVien(dsnv, maXoa);
-    if (viTri == -1) {
-        cout << "\n=> Loi: Khong tim thay nhan vien co ma [" << maXoa << "]\n";
-        system("pause");
-        return;
-    }
-
-    if (dsnv.ds[viTri]->dshd != NULL) {
-        cout << "\n=> Loi: Nhan vien nay da lap hoa don, KHONG THE XOA.\n";
-        system("pause");
-        return;
-    }
-
-    cout << "\nBan co chac chan muon xoa nhan vien [" << dsnv.ds[viTri]->HO << " " << dsnv.ds[viTri]->TEN << "](Y/N): ";
-    char xacNhan;
-    cin >> xacNhan;
-    cin.ignore(); 
-
-    if (xacNhan == 'Y' || xacNhan == 'y') {
-        delete dsnv.ds[viTri]; 
-        for (int i = viTri; i < dsnv.soluong - 1; i++) {
-            dsnv.ds[i] = dsnv.ds[i + 1];
+        // 3. N?u nh?n ESC ? màn hình ch?n thì thoát v? Menu chính
+        if (viTri == -1) {
+            return; 
         }
-        dsnv.soluong--;
-        cout << "\n=> Xoa nhan vien thanh cong\n";
-    } else {
-        cout << "\n=> Da huy thao tac xoa\n";
+
+        if (dsnv.ds[viTri]->dshd != NULL) {
+            system("cls");
+            cout << "--- XOA NHAN VIEN ---" << endl;
+            cout << "=> Nhan vien: [" << dsnv.ds[viTri]->MANV << "] " 
+                 << dsnv.ds[viTri]->HO << " " << dsnv.ds[viTri]->TEN << endl;
+            cout << "\n=> Loi: Nhan vien nay da lap hoa don, KHONG THE XOA.\n";
+            system("pause");
+            continue; 
+        }
+        system("cls");
+        cout << "--- XOA NHAN VIEN ---" << endl;
+        cout << "Ban co chac chan muon xoa nhan vien nay?" << endl;
+        cout << "=> Ma NV: " << dsnv.ds[viTri]->MANV << endl;
+        cout << "=> Ho ten: " << dsnv.ds[viTri]->HO << " " << dsnv.ds[viTri]->TEN << endl;
+        cout << "----------------------------" << endl;
+        cout << "Nhan [Y] de Xoa, phim bat ky de Huy: ";
+        
+        char xacNhan = _getch();
+
+        if (xacNhan == 'Y' || xacNhan == 'y') {
+            delete dsnv.ds[viTri]; 
+            for (int i = viTri; i < dsnv.soluong - 1; i++) {
+                dsnv.ds[i] = dsnv.ds[i + 1];
+            }
+            dsnv.soluong--;
+
+            cout << "\n\n=> Xoa nhan vien thanh cong!\n";
+        } else {
+            cout << "\n\n=> Da huy thao tac xoa.\n";
+        }
+        
+        system("pause");
     }
-    system("pause");
 }
 
 //Sua nhan vien
@@ -200,61 +240,42 @@ void HieuChinhNhanVien(DS_NHANVIEN &dsnv){
         system("pause");
         return;
     }
-    
-    system("cls");
-    InDanhSachNhanVien(dsnv);
-    cout << "\n=> Nhan phim [ESC] de HUY, hoac phim bat ky de tiep tuc hieu chinh";
-    char key = _getch(); 
-    if (key == 27) { 
-        return; 
-    }
-    char maSua[11]; 
-    maSua[0] = '\0';
-    cout << "\n=> Nhap Ma NV muon sua: "; 
-    NhapMa(maSua, 10);
-    
-    if(strlen(maSua) == 0){
-        cout << "\n=> Loi: Ma nhan vien khong duoc de trong!\n";
-        system("pause");
-        return;
-    }
 
-    int viTri = TimKiemNhanVien(dsnv, maSua);
-    if (viTri == -1) {
-        cout << "\n=> Loi: Khong tim thay nhan vien co ma [" << maSua << "]\n";
-        system("pause");
-        return;
+    while(true){
+        int viTri = ChonNhanVienDong(dsnv);
+
+        if(viTri == -1){
+            return; 
+        }
+
+        system("cls");
+        cout << "--- HIEU CHINH NHAN VIEN ---" << endl;
+        cout << "Ma NV: " << dsnv.ds[viTri]->MANV << endl;
+        cout << "Ho ten hien tai: " << dsnv.ds[viTri]->HO << " " << dsnv.ds[viTri]->TEN << endl;
+        cout << "----------------------------" << endl;
+
+        NHANVIEN* nvSua = dsnv.ds[viTri];
+        for(int i = viTri; i < dsnv.soluong - 1; i++){
+            dsnv.ds[i] = dsnv.ds[i + 1];
+        }
+        dsnv.soluong--;
+        cout << "Nhap Ho moi (Khong duoc rong): ";
+        do {
+            NhapChuoi(nvSua->HO, 49);
+        } while (strlen(nvSua->HO) == 0);
+
+        cout << "\nNhap Ten moi (Khong duoc rong): ";
+        do {
+            NhapChuoi(nvSua->TEN, 19);
+        } while (strlen(nvSua->TEN) == 0);
+
+        cout << "\nNhap Phai moi (Nam/Nu): ";
+        NhapChuoi(nvSua->PHAI, 4);
+        ThemNhanVien(dsnv, nvSua);
+
+        cout << "\n=> Hieu chinh thanh cong!\n";
+        system("pause"); 
     }
-    
-    cout << "\n----- THONG TIN HIEN TAI -----\n";
-    cout << "Ho: " << dsnv.ds[viTri]->HO << "\nTen: " << dsnv.ds[viTri]->TEN << "\nPhai: " << dsnv.ds[viTri]->PHAI << endl;
-    cout << "--------------------------\n";
-    
-    NHANVIEN* nvSua = dsnv.ds[viTri];
-    
-    for(int i = viTri; i < dsnv.soluong - 1; i++){
-        dsnv.ds[i] = dsnv.ds[i + 1];
-    }
-    dsnv.soluong--; 
-    // Khong de rong
-    cout << "Nhap Ho moi (Khong duoc rong): ";
-    do { 
-        NhapChuoi(nvSua->HO, 49); 
-    } while (strlen(nvSua->HO) == 0);
-    
-    // Khong de rong
-    cout << "\nNhap Ten moi: ";
-    do{ 
-        NhapChuoi(nvSua->TEN, 19); 
-    }while(strlen(nvSua->TEN) == 0);
-    
-    cout << "\nNhap Phai moi (Nam/Nu): ";
-    NhapChuoi(nvSua->PHAI, 4);
-    
-    ThemNhanVien(dsnv, nvSua);
-    
-    cout << "\n=> Hieu chinh thanh cong.\n";
-    system("pause");
 }
 
 void MenuNhanVien(DS_NHANVIEN &dsnv){

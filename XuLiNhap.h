@@ -138,7 +138,7 @@ void NhapMa(char* C, int doDaiMax){
 char NhapLoaiHoaDon() {
     char loai = '\0'; 
     
-    while (true) {
+    while(true){
         char c = _getch(); 
         if (c == 13 && loai != '\0'){
             cout << endl; 
@@ -154,4 +154,25 @@ char NhapLoaiHoaDon() {
             cout << loai;     
         }
     }
+}
+
+char Confirm(){
+	char xacNhan = '\0';
+	
+	while(true){
+		char c = _getch(); 
+        if(c == 13 && xacNhan != '\0'){
+            cout << endl; 
+            return xacNhan;
+        }
+
+        if(c == 8 && xacNhan != '\0'){
+            cout << "\b \b"; 
+            xacNhan = '\0';    
+        }
+        if(xacNhan == '\0' && (c == 'y' || c == 'Y' || c == 'n' || c == 'N')){
+            xacNhan = toupper(c); 
+            cout << xacNhan;     
+        }
+	}
 }

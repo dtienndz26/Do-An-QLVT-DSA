@@ -1,9 +1,14 @@
-10
+11
+DCCN452
+Vo Ngoc Truc
+Anh
+Nu
+0
 DCCN142
 Vo Truc Mai
 Anh
 Nu
-1
+2
 HD002
 15
 4
@@ -15,6 +20,17 @@ VT1002
 2
 120000
 8
+HD009
+10
+1
+2022
+X
+31500
+1
+VT0043
+10
+3000
+5
 DCCN540
 Pham Quoc
 Bao
@@ -87,7 +103,7 @@ VT0074
 50000
 10
 DCCN043
-Nguyen Thi Nhu
+Nguyen Truc Nhu
 Quynh
 Nu
 0
