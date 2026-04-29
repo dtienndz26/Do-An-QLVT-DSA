@@ -8,6 +8,8 @@
 #include "XuLiNhap.h"
 #include "XuLiNhan_Vien.h"
 #include "XuLiVat_Tu.h"
+#include "Data.h"
+#include <string>
 
 
 bool LaNamNhuan(int nam){
@@ -152,98 +154,224 @@ bool KiemTraTrungHD(DS_NHANVIEN dsnv, char sohd[]){
 //    }
 //}
 
-void NhapChiTietHoaDon(DS_CT_HOADON &dsct, char loai, PTRVATTU &root, float &trigiaHD){
-	dsct.soluong = 0;
-	trigiaHD = 0;
-	
-	while(true){
-		if(dsct.soluong >= 20){
-			cout << "\n=> Loi: Danh sach chi tiet hoa don da day (20/20)\n";
-			system("pause");
-            break;
-		}
-        VATTU* vtSelected = ChonVatTuDong(root);
-        
-        if (vtSelected == NULL) {
-            break; 
-        }
-        CT_HOADON ct;
-        strcpy(ct.MAVT, vtSelected->MAVT); 
-		
-        //Trung
-        bool trung = false;
+void InDanhSachCT(DS_CT_HOADON &dsct, PTRVATTU root, char loai){
+    if(dsct.soluong == 0){
+        cout << "  (Chua co vat tu nao)\n";
+        return;
+    }
+    cout << left << setw(5) << "STT"
+         << setw(12) << "Ma VT"
+         << setw(25) << "Ten VT"
+         << setw(8)  << "SL"
+         << setw(14) << "Don Gia"
+         << setw(8)  << "VAT(%)"
+         << setw(14) << "Thanh Tien" << endl;
+    cout << string(86, '-') << endl;
+
+    float tongTam = 0;
+    for(int i = 0; i < dsct.soluong; i++){
+        CT_HOADON &ct = dsct.ds[i];
+        float tt = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
+        tongTam += tt;
+
+        PTRVATTU node = TimKiemVatTu(root, ct.MAVT);
+        char tenTam[50] = "???";
+        if(node != NULL) strcpy(tenTam, node->data.TENVT);
+
+        cout << left << setw(5)  << i + 1
+             << setw(12) << ct.MAVT
+             << setw(25) << tenTam
+             << setw(8)  << ct.SOLUONG
+             << setw(14) << fixed << setprecision(0) << ct.DONGIA
+             << setw(8)  << fixed << setprecision(1) << ct.VAT
+             << setw(14) << fixed << setprecision(0) << tt << endl;
+    }
+    cout << string(86, '-') << endl;
+    cout << "  Loai: " << (loai == 'X' ? "Phieu XUAT" : "Phieu NHAP")
+         << "   |   Tam tinh: " << fixed << setprecision(0) << tongTam << " VND\n";
+}
+
+// Xoa 1 CT khoi dsct (dong thoi rollback SLTON)
+void XoaCTTrongHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD){
+    if(dsct.soluong == 0){
+        cout << "\n=> Chua co chi tiet nao de xoa!\n";
+        system("pause");
+        return;
+    }
+
+    int chon = 0;
+    while(true){
+        system("cls");
+        cout << "======= XOA VAT TU KHOI HOA DON =======\n";
+        cout << "=> Dung [LEN]/[XUONG] de chon, [ENTER] de xoa, [ESC] de quay lai.\n";
+        cout << string(45, '-') << endl;
+
         for(int i = 0; i < dsct.soluong; i++){
-            if(strcmp(dsct.ds[i].MAVT, ct.MAVT) == 0){
-                trung = true;
+            PTRVATTU node = TimKiemVatTu(root, dsct.ds[i].MAVT);
+            char tenTam[50] = "???";
+            if(node != NULL) strcpy(tenTam, node->data.TENVT);
+
+            if(i == chon){
+                cout << " >> [" << setw(3) << i+1 << "] "
+                     << setw(12) << left << dsct.ds[i].MAVT
+                     << setw(22) << left << tenTam
+                     << "SL: " << dsct.ds[i].SOLUONG << " <<\n";
+            } else {
+                cout << "    [" << setw(3) << i+1 << "] "
+                     << setw(12) << left << dsct.ds[i].MAVT
+                     << setw(22) << left << tenTam
+                     << "SL: " << dsct.ds[i].SOLUONG << "\n";
+            }
+        }
+        cout << string(45, '-') << endl;
+
+        char key = _getch();
+        if(key == -32 || key == 224){
+            key = _getch();
+            if(key == 72){ // LEN
+                chon = (chon > 0) ? chon - 1 : dsct.soluong - 1;
+            } else if(key == 80){ // XUONG
+                chon = (chon < dsct.soluong - 1) ? chon + 1 : 0;
+            }
+        } else if(key == 13){ // Enter -> xoa
+            CT_HOADON &ct = dsct.ds[chon];
+
+            // qlai slton
+            PTRVATTU node = TimKiemVatTu(root, ct.MAVT);
+            if(node != NULL){
+                if(loai == 'X') node->data.SLTON += ct.SOLUONG; // Xuat: cong
+                else            node->data.SLTON -= ct.SOLUONG; //Nhap: tru
+            }
+
+            // Rollback trigia
+            float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
+            trigiaHD -= trigia;
+
+            // Xoa khoi mang
+            for(int i = chon; i < dsct.soluong - 1; i++){
+                dsct.ds[i] = dsct.ds[i + 1];
+            }
+            dsct.soluong--;
+
+            cout << "\n=> Da xoa chi tiet vat tu thanh cong!\n";
+            system("pause");
+            return;
+        } else if(key == 27){ // ESC
+            return;
+        }
+    }
+}
+
+void NhapChiTietHoaDon(DS_CT_HOADON &dsct, char loai, PTRVATTU &root, float &trigiaHD){
+    dsct.soluong = 0;
+    trigiaHD = 0;
+
+    while(true){
+        // Hien thi menu con
+        system("cls");
+        cout << "============ CHI TIET HOA DON (" << dsct.soluong << "/20) ============\n";
+        InDanhSachCT(dsct, root, loai);
+        cout << "\n-----------------------------------------------\n";
+        if(dsct.soluong < 20)
+            cout << "  [1] Them vat tu\n";
+        if(dsct.soluong > 0)
+            cout << "  [2] Xoa vat tu da nhap\n";
+        cout << "  [0] Luu va thoat\n";
+        cout << "-----------------------------------------------\n";
+        cout << "Chon: ";
+        int chon = NhapSoNguyen();
+
+        if(chon == 0){
+            break; // thoat, de TaoHoaDon kiem tra soluong
+        }
+        else if(chon == 1){
+            if(dsct.soluong >= 20){
+                cout << "\n=> Da day 20 vat tu, khong the them!\n";
+                system("pause");
+                continue;
+            }
+            // Chon vat tu
+            VATTU* vtSelected = ChonVatTuDong(root);
+            if(vtSelected == NULL) continue; // ESC -> quay lai menu
+
+            // Kiem tra trung
+            bool trung = false;
+            for(int i = 0; i < dsct.soluong; i++){
+                if(strcmp(dsct.ds[i].MAVT, vtSelected->MAVT) == 0){
+                    trung = true; break;
+                }
+            }
+            if(trung){
+                cout << "\n=> Loi: Vat tu [" << vtSelected->MAVT << "] da co trong hoa don!\n";
+                system("pause");
+                continue;
+            }
+
+            // Nhap so luong, don gia, VAT
+            system("cls");
+            cout << "--- NHAP CHI TIET THU " << dsct.soluong + 1 << " ---\n";
+            cout << "=> Vat tu: " << vtSelected->TENVT << " (Ma: " << vtSelected->MAVT << ")\n";
+            cout << "=> SL ton kho hien co: " << vtSelected->SLTON << "\n";
+            cout << "-----------------------------------\n";
+
+            CT_HOADON ct;
+            strcpy(ct.MAVT, vtSelected->MAVT);
+
+            while(true){
+                cout << "Nhap so luong can " << (loai == 'X' ? "XUAT" : "NHAP") << ": ";
+                ct.SOLUONG = NhapSoNguyen();
+                if(ct.SOLUONG <= 0){
+                    cout << "=> Loi: So luong phai > 0\n"; continue;
+                }
+                if(loai == 'X' && ct.SOLUONG > vtSelected->SLTON){
+                    cout << "=> Loi: Trong kho chi con " << vtSelected->SLTON << " san pham!\n"; continue;
+                }
                 break;
             }
-        }
-        if(trung){
-            cout << "\n=> Loi: Vat tu [" << ct.MAVT << "] da co trong hoa don nay. Vui long chon mon khac!\n";
-            system("pause");
-            continue;
-        }
-		system("cls");
-	    cout << "--- NHAP CHI TIET THU " << dsct.soluong + 1 << " ---" << endl;
-        cout << "=> Vat tu dang chon: " << vtSelected->TENVT << " (Ma: " << vtSelected->MAVT << ")" << endl;
-        cout << "=> So luong ton kho hien co: " << vtSelected->SLTON << endl;
-        cout << "-----------------------------------" << endl;
-		
-		while(true){
-			cout << "Nhap so luong can " << (loai == 'X' ? "XUAT" : "NHAP") << ": ";
-			ct.SOLUONG = NhapSoNguyen();
-			
-			if(ct.SOLUONG <= 0){
-				cout << "=> Loi: So luong phai > 0\n";
-				continue;
-			}
-			if(loai == 'X'){
-				if(ct.SOLUONG > vtSelected->SLTON){
-					cout << "=> Loi: Trong kho chi con " << vtSelected->SLTON << " san pham!\n";
-					continue;
-				}
-			}
-			break;
-		}	
-		while(true){
-            cout << "\nNhap Don Gia (VND): ";
-            cin >> ct.DONGIA;
+            while(true){
+                cout << "\nNhap Don Gia (VND): ";
+                cin >> ct.DONGIA;
+                if(cin.fail() || ct.DONGIA < 0){
+                    cin.clear(); cin.ignore(1000, '\n');
+                    cout << "=> Loi: Don gia khong hop le\n"; continue;
+                }
+                cin.ignore(1000, '\n');
+                break;
+            }
+            while(true){
+                cout << "\nNhap VAT (%): ";
+                cin >> ct.VAT;
+                if(cin.fail() || ct.VAT < 0){
+                    cin.clear(); cin.ignore(1000, '\n');
+                    cout << "=> Loi: VAT khong hop le\n"; continue;
+                }
+                cin.ignore(1000, '\n');
+                break;
+            }
 
-            if(cin.fail() || ct.DONGIA < 0){
-                cin.clear(); cin.ignore(1000, '\n');
-                cout << "=> Loi: Don gia khong hop le\n";
-                continue;
-            }
-            break;
+            // Cap nhat SLTON va trigia
+            float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
+            trigiaHD += trigia;
+            if(loai == 'X') vtSelected->SLTON -= ct.SOLUONG;
+            else            vtSelected->SLTON += ct.SOLUONG;
+
+            dsct.ds[dsct.soluong++] = ct;
+            cout << "\n=> Them thanh cong! Thanh tien: " << fixed << setprecision(0) << trigia << " VND\n";
+            system("pause");
         }
-		
-		while(true){
-            cout << "\nNhap VAT (%): ";
-            cin >> ct.VAT;
-            if(cin.fail() || ct.VAT < 0){
-                cin.clear(); cin.ignore(1000, '\n');
-                cout << "=> Loi: VAT khong hop le\n";
-                continue;
+        else if(chon == 2){
+            if(dsct.soluong == 0){
+                cout << "\n=> Chua co chi tiet nao!\n";
+                system("pause");
+            } else {
+                XoaCTTrongHD(dsct, loai, root, trigiaHD);
             }
-            break;
         }
-        
-        // cap nhat tong tri gia hoa don
-        float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
-        trigiaHD += trigia;
-        
-        if(loai == 'X'){
-        	vtSelected->SLTON -= ct.SOLUONG;
-		}
-		else if(loai == 'N'){
-			vtSelected->SLTON += ct.SOLUONG;
-		}
-		if(dsct.soluong < 20){
-			dsct.ds[dsct.soluong++] = ct;
-			cout << "\n >> Them thanh cong chi tiet vat tu!\n";
-			system("pause");
-		}		
-	}
+        else {
+            cout << "\n=> Lua chon khong hop le!\n";
+            system("pause");
+        }
+    }
 }
 
 
@@ -447,72 +575,88 @@ bool TrongKhoang(date ngayXet, date ngayBatDau, date ngayKetThuc){
 	return SoSanhNgay(ngayXet, ngayBatDau) >= 0 && SoSanhNgay(ngayXet, ngayKetThuc) <= 0;
 }
 
-void ThongKeHoaDon(DS_NHANVIEN &dsnv){
-	date ngayBatDau, ngayKetThuc;
-	
-    while(true){
-        cout << "\nNhap ngay bat dau (dd/mm/yyyy): ";
-        ngayBatDau.day = NhapSoNguyen(); cout << "/";		
-        ngayBatDau.month = NhapSoNguyen(); cout << "/";		
-        ngayBatDau.year = NhapSoNguyen();
-        while(!KiemTraNgay(ngayBatDau.day, ngayBatDau.month, ngayBatDau.year)){
-            cout << "\n=> Loi: Nhap lai ngay bat dau (dd/mm/yyyy): ";
-            ngayBatDau.day = NhapSoNguyen(); cout << "/";		
-            ngayBatDau.month = NhapSoNguyen(); cout << "/";		
+void ThongKeHoaDon(DS_NHANVIEN &dsnv) {
+    while (true){
+        system("cls");
+        date ngayBatDau, ngayKetThuc;
+
+        cout << "========== THONG KE HOA DON ==========" << endl;
+        while (true) {
+            cout << "\nNhap ngay bat dau (dd/mm/yyyy): ";
+            ngayBatDau.day = NhapSoNguyen(); cout << "/";
+            ngayBatDau.month = NhapSoNguyen(); cout << "/";
             ngayBatDau.year = NhapSoNguyen();
-        }
-        
-        cout << "\nNhap ngay ket thuc (dd/mm/yyyy): ";
-        ngayKetThuc.day = NhapSoNguyen(); cout << "/";		
-        ngayKetThuc.month = NhapSoNguyen(); cout << "/";		
-        ngayKetThuc.year = NhapSoNguyen();
-        while(!KiemTraNgay(ngayKetThuc.day, ngayKetThuc.month, ngayKetThuc.year)){
-            cout << "\n=> Loi: Nhap lai ngay ket thuc (dd/mm/yyyy): ";
-            ngayKetThuc.day = NhapSoNguyen(); cout << "/";		
-            ngayKetThuc.month = NhapSoNguyen(); cout << "/";		
+            
+            while (!KiemTraNgay(ngayBatDau.day, ngayBatDau.month, ngayBatDau.year)) {
+                cout << "\n=> Loi: Nhap lai ngay bat dau (dd/mm/yyyy): ";
+                ngayBatDau.day = NhapSoNguyen(); cout << "/";
+                ngayBatDau.month = NhapSoNguyen(); cout << "/";
+                ngayBatDau.year = NhapSoNguyen();
+            }
+
+            cout << "\nNhap ngay ket thuc (dd/mm/yyyy): ";
+            ngayKetThuc.day = NhapSoNguyen(); cout << "/";
+            ngayKetThuc.month = NhapSoNguyen(); cout << "/";
             ngayKetThuc.year = NhapSoNguyen();
+            
+            while (!KiemTraNgay(ngayKetThuc.day, ngayKetThuc.month, ngayKetThuc.year)) {
+                cout << "\n=> Loi: Nhap lai ngay ket thuc (dd/mm/yyyy): ";
+                ngayKetThuc.day = NhapSoNguyen(); cout << "/";
+                ngayKetThuc.month = NhapSoNguyen(); cout << "/";
+                ngayKetThuc.year = NhapSoNguyen();
+            }
+
+            if (SoSanhNgay(ngayBatDau, ngayKetThuc) > 0) {
+                cout << "=> Loi: Ngay bat dau khong duoc lon hon Ngay ket thuc!\n";
+                continue;
+            }
+            break;
         }
+        system("cls");
+        cout << "\n              BANG LIET KE CAC HOA DON TRONG KHOANG THOI GIAN\n";
+        cout << "   Tu ngay: " << ngayBatDau.day << "/" << ngayBatDau.month << "/" << ngayBatDau.year
+             << "   Den ngay: " << ngayKetThuc.day << "/" << ngayKetThuc.month << "/" << ngayKetThuc.year << endl;
+
+        cout << left << setw(15) << "So HD"
+             << left << setw(15) << "Ngay lap"
+             << left << setw(10) << "Loai HD"
+             << left << setw(25) << "Ho ten NV lap"
+             << left << setw(20) << "Tri gia hoa don" << endl;
+        cout << "------------------------------------------------------------------------------------\n";
+        bool timThay = false;
+        for(int i = 0; i < dsnv.soluong; i++){
+            PTRHOADON p = dsnv.ds[i]->dshd;
+            while(p != NULL){
+                if(TrongKhoang(p->data.ngaylap, ngayBatDau, ngayKetThuc)){
+                    timThay = true;
+                    string strNgayLap = to_string(p->data.ngaylap.day) + "/" + to_string(p->data.ngaylap.month) + "/" + to_string(p->data.ngaylap.year);
+                    string strHoTen = string(dsnv.ds[i]->HO) + " " + string(dsnv.ds[i]->TEN);
+
+                    cout << left << setw(15) << p->data.SOHD
+                         << left << setw(15) << strNgayLap
+                         << left << setw(10) << p->data.loai
+                         << left << setw(25) << strHoTen
+                         << left << setw(20) << fixed << setprecision(2) << p->data.trigiaHD << endl;
+                }
+                p = p->next;
+            }
+        }
+        if(!timThay) cout << "\n=> Khong co hoa don nao trong khoang thoi gian nay!\n";
+
+        cout << "\n------------------------------------------------------------------------------------\n";
+        cout << "[ENTER]: Continue, [ESC]: Exit";
         
-        if(SoSanhNgay(ngayBatDau, ngayKetThuc) > 0){
-            cout << "=> Loi: Ngay bat dau khong duoc lon hon Ngay ket thuc. Vui long nhap lai!\n";
-            continue;
+        char c;
+        while(true){
+            c = _getch();
+            if(c == 13){ 
+                break;     
+            }
+            if(c == 27){ 
+                return;    
+            }
         }
-        break;
     }
-	
-	cout << "\nBANG LIET KE CAC HOA DON TRONG KHOANG THOI GIAN\n";
-	cout << "   Tu ngay: " << ngayBatDau.day << "/" << ngayBatDau.month << "/" << ngayBatDau.year
-		 << "   Den ngay: " << ngayKetThuc.day << "/" << ngayKetThuc.month << "/" << ngayKetThuc.year << endl;
-
-	cout << left << setw(15) << "So HD"
-		 << left << setw(15) << "Ngay lap" 
-		 << left << setw(10) << "Loai HD"
-		 << left << setw(25) << "Ho ten NV lap"
-		 << left << setw(20) << "Tri gia hoa don" << endl;
-	cout << "------------------------------------------------------------------------------------\n";
-	
-    bool timThay = false; 
-	for(int i = 0; i < dsnv.soluong; i++){
-		PTRHOADON p = dsnv.ds[i]->dshd;
-		while(p != NULL){
-			if(TrongKhoang(p->data.ngaylap, ngayBatDau, ngayKetThuc)){
-                timThay = true;
-                string strNgayLap = to_string(p->data.ngaylap.day) + "/" + 
-                                    to_string(p->data.ngaylap.month) + "/" + 
-                                    to_string(p->data.ngaylap.year);
-                
-                string strHoTen = string(dsnv.ds[i]->HO) + " " + string(dsnv.ds[i]->TEN);
-
-				cout << left << setw(15) << p->data.SOHD
-					 << left << setw(15) << strNgayLap
-					 << left << setw(10) << p->data.loai
-					 << left << setw(25) << strHoTen
-					 << left << setw(20) << fixed << setprecision(2) << p->data.trigiaHD << endl;
-			}
-            p = p->next; 
-		}
-	}	
-    if (!timThay) cout << "Khong co hoa don nao trong khoang thoi gian nay!\n";
 }
 
 void ThongKeTop10DoanhThu(DS_NHANVIEN &dsnv, PTRVATTU root){
@@ -536,8 +680,9 @@ void ThongKeTop10DoanhThu(DS_NHANVIEN &dsnv, PTRVATTU root){
         break;
     }
 
-    DoanhThuVT dsTam[1000];
-    int nTam = 0;   
+    int soVT = DemSoVatTu(root);
+	DoanhThuVT* dsTam = new DoanhThuVT[soVT];
+	int nTam = 0;  
 
     //duyet qua nv
     for (int i = 0; i < dsnv.soluong; i++){
@@ -550,21 +695,19 @@ void ThongKeTop10DoanhThu(DS_NHANVIEN &dsnv, PTRVATTU root){
                 for (int j = 0; j < p->data.dscthd.soluong; j++){
                     CT_HOADON ct = p->data.dscthd.ds[j];
                     float tien = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
-                    int k;
-					for(k = 0; k < nTam; k++) {
-                        if (strcmp(dsTam[k].MAVT, ct.MAVT) == 0){
-                            break; 
-                        }
-                    }
-                    if(k < nTam){
-                        //cong don doanhthu
-                        dsTam[k].doanhthu += tien;
-                    }else{
-                        //neu kh tim thay thi them vao cuoi mang tam
-                        strcpy(dsTam[nTam].MAVT, ct.MAVT);
-                        dsTam[nTam].doanhthu = tien;
-                        nTam++;
-                    }
+                    PTRVATTU node = TimKiemVatTu(root, ct.MAVT); 
+                    if(node == NULL) continue;
+					int k;
+					for(k = 0; k < nTam; k++){
+					    if(dsTam[k].nodeVT == node) break; // so sanh 2 ctro
+					}
+					if(k < nTam){
+					    dsTam[k].doanhthu += tien;
+					}else{
+					    dsTam[nTam].nodeVT = node;
+					    dsTam[nTam].doanhthu = tien;
+					    nTam++;
+					}
                 }
             }
             p = p->next;
@@ -597,16 +740,15 @@ void ThongKeTop10DoanhThu(DS_NHANVIEN &dsnv, PTRVATTU root){
     }
 	else
 	{
-        for (int i = 0; i < 10 && i < nTam; i++){
-            PTRVATTU nodeVT = TimKiemVatTu(root, dsTam[i].MAVT);
-            
-            cout << left << setw(5) << i + 1
-                 << setw(15) << dsTam[i].MAVT
-                 << setw(30) << (nodeVT != NULL ? nodeVT->data.TENVT : "N/A")
-                 << setw(20) << fixed << setprecision(2) << dsTam[i].doanhthu << endl;
-        }
+        for(int i = 0; i < 10 && i < nTam; i++){
+    		cout << left << setw(5)  << i + 1
+         	<< setw(15) << dsTam[i].nodeVT->data.MAVT
+         	<< setw(30) << dsTam[i].nodeVT->data.TENVT
+         	<< setw(20) << fixed << setprecision(2) << dsTam[i].doanhthu << endl;
+		}
     }
     cout << "------------------------------------------------------------------------\n";
+    delete[] dsTam;
     system("pause");
 }
 
@@ -652,9 +794,10 @@ void MenuThongKe(DS_NHANVIEN &dsnv, PTRVATTU &dsvt){
         choice = NhapSoNguyen(); 
         switch(choice){
             case 1:
+            	system("cls");
                 ThongKeHoaDon(dsnv);
-                system("pause");
-                cout << endl;
+//                system("pause");
+//                cout << endl;
                 break;
             case 2:
                 system("cls");

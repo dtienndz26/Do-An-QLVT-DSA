@@ -3,12 +3,20 @@
 #include <iostream>
 #include <conio.h>
 #include <string.h>
-
+#include <sstream>
 using namespace std;
 
 const int ENTER = 13;
 const int BACKSPACE = 8;
 const int SPACE = 32;
+
+
+template <typename T>
+string to_string(T n) {
+    ostringstream oss;
+    oss << n;
+    return oss.str();
+}
 
 int NhapSoNguyen() {
     long long n = 0;

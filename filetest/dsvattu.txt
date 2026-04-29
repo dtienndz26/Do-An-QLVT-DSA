@@ -1,4 +1,4 @@
-9
+10
 VT0074
 Op Lung Marvell
 Cai
@@ -6,7 +6,11 @@ Cai
 VT0043
 But Bi Thien Long
 Cai
-120
+200
+VT0001
+Balo Di Hoc
+Cai
+30
 VT1002
 Quat Mini Tich Dien
 Cai
@@ -14,7 +18,7 @@ Cai
 VT0130
 Ao Khoac Nike
 Cai
-35
+25
 VT0094
 May Tinh Lenovo
 Cai
@@ -26,7 +30,7 @@ Doi
 VT1010
 Giay Da Banh
 Doi
-55
+40
 VT1005
 Sac Du Phong Pisen
 Cai

@@ -82,7 +82,7 @@ struct DS_NHANVIEN{
 
 // ctruc thong ke top 10 doanh thu (Mang tam)
 struct DoanhThuVT{
-    char MAVT[11];
+    PTRVATTU nodeVT;
     float doanhthu;
 };
 

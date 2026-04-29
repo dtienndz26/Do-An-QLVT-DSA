@@ -12,7 +12,7 @@ const char* MENU_CHINH[] = {
     "Thong ke"
 };
 const int SO_MUC = sizeof(MENU_CHINH) / sizeof(MENU_CHINH[0]);
-//a
+//a12
 int main() {
     PTRVATTU dsvt; 
     KhoiTaoCay(dsvt); 
