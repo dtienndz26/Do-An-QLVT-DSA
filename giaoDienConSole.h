@@ -268,7 +268,17 @@ bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int
             for(int i = 3; i <= 9; i += 2){
                 int f = (i - 3) / 2;
                 gotoxy(TX + 11, TY + i);
-                if(f == 0)      printf("%-20s", vtMoi.MAVT);
+                if(f == 0){
+				    printf("%-20s", vtMoi.MAVT);
+					if(TimKiemVatTu(root, vtMoi.MAVT) != NULL){
+	                    SetColor(15, 12);
+	                    gotoxy(TX + 2, TY + 12); cout << "Loi: Ma VT da ton tai";
+	                    SetColor(15, 0);
+	                }
+	                else{
+	                	gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+					}
+				}
                 else if(f == 1) printf("%-20s", vtMoi.TENVT);
                 else if(f == 2) printf("%-20s", vtMoi.DVT);
                 else if(f == 3) printf("%-20d", vtMoi.SLTON);
@@ -364,7 +374,6 @@ bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int
                     gotoxy(TX + 2, TY + 12); cout << "Loi: Ma VT da ton tai";
                     Sleep(1500);
                     gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
-                    vtMoi.MAVT[0] = '\0';
                     continue;
                 }
                 if(strlen(vtMoi.TENVT) == 0){
@@ -1280,7 +1289,17 @@ void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
             for(int i = 3; i <= 9; i += 2){
                 int f = (i - 3) / 2;
                 gotoxy(TX + 12, TY + i);
-                if(f == 0)      printf("%-20s", ma);
+                if(f == 0){
+				    printf("%-20s", ma);
+				    if(TimKiemNhanVien(dsnv, ma) != -1){
+	                    SetColor(15, 12);
+	                    gotoxy(TX + 2, TY + 12); printf("%-25s", "Loi: Ma NV da ton tai!");
+	                    SetColor(15, 0);
+	                }
+	                else{
+	                	gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+					}
+	            }
                 else if(f == 1) printf("%-20s", ho);
                 else if(f == 2) printf("%-20s", ten);
                 else if(f == 3){
@@ -1396,7 +1415,6 @@ void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
                     gotoxy(TX + 2, TY + 12); printf("%-25s", "Loi: Ma NV da ton tai!");
                     Sleep(1500);
                     gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
-                    ma[0] = '\0';
                     continue;
                 }
                 if(strlen(ho) == 0){
