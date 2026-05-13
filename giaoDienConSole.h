@@ -241,63 +241,229 @@ void infoVT(VATTU* vt) {
 }
 
 bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang){
-    bool coThemMoi = false; 
+    bool coThemMoi = false;
+    
     while(true){
         VATTU vtMoi;
-        SetColor(15, 0); 
-        for(int i = 3; i <= 9; i += 2) {
-            gotoxy(TX + 11, TY + i); 
-            printf("%-20s", " "); 
+        vtMoi.MAVT[0] = '\0';
+        vtMoi.TENVT[0] = '\0';
+        vtMoi.DVT[0] = '\0';
+        vtMoi.SLTON = 0;
+        
+        SetColor(15, 0);
+        for(int i = 3; i <= 9; i += 2){
+            gotoxy(TX + 11, TY + i);
+            printf("%-20s", " ");
         }
+        // Ve nut XAC NHAN
+        SetColor(15, 0);
+        gotoxy(TX + 11, TY + 11);
+        printf("  [ XAC NHAN ]  ");
+        
+        int field = 0;
+        
         while(true){
-            gotoxy(TX + 11, TY + 3); 
-            vtMoi.MAVT[0] = '\0';
-            NhapMa(vtMoi.MAVT, 10); 
+            // --- Highlight cac field ---
+            SetColor(15, 0);
+            for(int i = 3; i <= 9; i += 2){
+                int f = (i - 3) / 2;
+                gotoxy(TX + 11, TY + i);
+                if(f == 0)      printf("%-20s", vtMoi.MAVT);
+                else if(f == 1) printf("%-20s", vtMoi.TENVT);
+                else if(f == 2) printf("%-20s", vtMoi.DVT);
+                else if(f == 3) printf("%-20d", vtMoi.SLTON);
+            }
             
-            if (strlen(vtMoi.MAVT) == 0) 
-				return coThemMoi; 
+            // --- Highlight nut XAC NHAN (field == 4) ---
+            if(field == 4) SetColor(0, 10); // chu den, nen xanh la
+            else           SetColor(15, 0);
+            gotoxy(TX + 11, TY + 11);
+            printf("  [ XAC NHAN ]  ");
+            SetColor(15, 0);
             
-            if(TimKiemVatTu(root, vtMoi.MAVT) != NULL){
-                SetColor(15, 12); 
-                gotoxy(TX + 2, TY + 11); cout << "Loi: Ma VT da ton tai";
-                Sleep(1500);
-                gotoxy(TX + 2, TY + 11); printf("%-25s", " "); 
-                gotoxy(TX + 11, TY + 3); printf("%-20s", " "); 
+            // --- Cursor ---
+            if(field == 4){
+			    hideCursor();
+			}
+			else{
+			    int cursorX;
+			    int cursorY = TY + 3 + field * 2;
+			    if(field == 0)      cursorX = TX + 11 + strlen(vtMoi.MAVT);
+			    else if(field == 1) cursorX = TX + 11 + strlen(vtMoi.TENVT);
+			    else if(field == 2) cursorX = TX + 11 + strlen(vtMoi.DVT);
+			    else if(field == 3){
+			        char tmp[20];
+			        sprintf(tmp, "%d", vtMoi.SLTON);
+			        cursorX = TX + 11 + strlen(tmp);
+			    }
+			    gotoxy(cursorX, cursorY);
+			    showCursor();
+			}
+			
+			char nut = _getch();           
+            // --- Mui ten ---
+            if(nut == 224 || nut == -32 || nut == 0){
+                nut = _getch();
+                if(nut == 72)      // len
+                    field = (field > 0) ? field - 1 : 4;
+                else if(nut == 80) // xuong
+                    field = (field < 4) ? field + 1 : 0;
+                continue;
+            }
+            
+            // --- ESC ---
+            if(nut == 27){
+            	// xoa vung nhap
                 SetColor(15, 0);
-            }else{
-                break; 
+                for(int i = 3; i <= 9; i += 2){
+			        gotoxy(TX + 11, TY + i);
+			        printf("%-20s", " ");
+			    }
+			    // Xoa nut XAC NHA
+                gotoxy(TX + 11, TY + 11);
+                printf("%-18s", " ");
+                hideCursor();
+                return coThemMoi;
+            }
+            
+            // --- Backspace ---
+            if(nut == 8){
+                if(field == 0){      int l = strlen(vtMoi.MAVT);   if(l > 0) vtMoi.MAVT[l-1]  = '\0'; }
+                else if(field == 1){ int l = strlen(vtMoi.TENVT); if(l > 0) vtMoi.TENVT[l-1] = '\0'; }
+                else if(field == 2){ int l = strlen(vtMoi.DVT);   if(l > 0) vtMoi.DVT[l-1]   = '\0'; }
+                else if(field == 3 && vtMoi.SLTON > 0) vtMoi.SLTON /= 10;
+                continue;
+            }
+            
+            // --- Enter ---
+            if(nut == 13){
+                if(field != 4){ 
+                	// di xuong
+                    field = (field < 4) ? field + 1 : 4;
+                    continue;
+                }
+                
+                // Xoa khoang trang truoc khi validate
+			    int l1 = strlen(vtMoi.TENVT);
+			    while(l1 > 0 && vtMoi.TENVT[l1-1] == ' ') vtMoi.TENVT[--l1] = '\0';
+			    int l2 = strlen(vtMoi.DVT);
+			    while(l2 > 0 && vtMoi.DVT[l2-1] == ' ') vtMoi.DVT[--l2] = '\0';
+                
+                // nut XAC NHAN: validate + luu
+                if(strlen(vtMoi.MAVT) == 0){
+                    field = 0;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); cout << "Loi: Chua nhap Ma VT  ";
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    continue;
+                }
+                if(TimKiemVatTu(root, vtMoi.MAVT) != NULL){
+                    field = 0;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); cout << "Loi: Ma VT da ton tai";
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    vtMoi.MAVT[0] = '\0';
+                    continue;
+                }
+                if(strlen(vtMoi.TENVT) == 0){
+                    field = 1;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); cout << "Loi: Chua nhap Ten VT ";
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    continue;
+                }
+                if(strlen(vtMoi.DVT) == 0){
+                    field = 2;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); cout << "Loi: Chua nhap DVT    ";
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    continue;
+                }
+                
+                // Luu
+                ThemNodeVaoCay(root, vtMoi);
+                coThemMoi = true;
+                searchStr[0] = '\0';
+                gotoxy(SEARCH_X, SEARCH_Y);
+                SetColor(15, 0);
+                printf("%-35s", "");
+                capNhatMang(root, mangPhu, n);
+                viTriBang = 0;
+                VATTU* vtTam = NULL;
+                locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+                SetColor(15, 11);
+                gotoxy(TX + 2, TY + 12); cout << "=> THEM THANH CONG";
+                Sleep(800);
+                gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                hideCursor();
+                break;
+            }
+            
+            // --- Ky tu cho field 0, 1, 2 ---
+            if(nut >= 32 && nut <= 126){
+                if(field == 0){
+                    int l = strlen(vtMoi.MAVT);
+                    if(l < 9){
+                        if(nut >= 'a' && nut <= 'z') nut -= 32;
+                        if((nut >= 'A' && nut <= 'Z') || (nut >= '0' && nut <= '9') || nut == '-' || nut == '_'){
+				            vtMoi.MAVT[l] = nut;
+				            vtMoi.MAVT[l+1] = '\0';
+				        }
+                    }
+                }
+				else if(field == 1){
+				    int l = strlen(vtMoi.TENVT);
+				    if(l < 24){
+				        if(nut == ' '){
+				            // Khong cho khoang trang dau va 2 khoang trang lien tiep
+				            if(l != 0 && vtMoi.TENVT[l-1] != ' '){
+				                vtMoi.TENVT[l] = ' ';
+				                vtMoi.TENVT[l+1] = '\0';
+				            }
+				        }
+				        else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+				            // Viet hoa chu cai dau moi tu
+				            if(l == 0 || vtMoi.TENVT[l-1] == ' '){
+				                if(nut >= 'a' && nut <= 'z') nut -= 32;
+				            } else {
+				                if(nut >= 'A' && nut <= 'Z') nut += 32;
+				            }
+				            vtMoi.TENVT[l] = nut;
+				            vtMoi.TENVT[l+1] = '\0';
+				        }
+				    }
+				}
+				else if(field == 2){
+				    int l = strlen(vtMoi.DVT);
+				    if(l < 9){
+				        if(nut == ' '){
+				            if(l != 0 && vtMoi.DVT[l-1] != ' '){
+				                vtMoi.DVT[l] = ' ';
+				                vtMoi.DVT[l+1] = '\0';
+				            }
+				        }
+				        else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+				            if(l == 0 || vtMoi.DVT[l-1] == ' '){
+				                if(nut >= 'a' && nut <= 'z') nut -= 32;
+				            } else {
+				                if(nut >= 'A' && nut <= 'Z') nut += 32;
+				            }
+				            vtMoi.DVT[l] = nut;
+				            vtMoi.DVT[l+1] = '\0';
+				        }
+				    }
+				}
+                else if(field == 3 && nut >= '0' && nut <= '9'){ // chuyen so
+			        if(vtMoi.SLTON < 999999999)
+			            vtMoi.SLTON = vtMoi.SLTON * 10 + (nut - '0');
+			    }
+                continue;
             }
         }
-        gotoxy(TX + 11, TY + 5);
-        vtMoi.TENVT[0] = '\0';
-        NhapChuoi(vtMoi.TENVT, 25); 
-        if (strlen(vtMoi.TENVT) == 0) return coThemMoi; 
-        gotoxy(TX + 11, TY + 7);
-        vtMoi.DVT[0] = '\0';
-        NhapChuoi(vtMoi.DVT, 10);
-        if(strlen(vtMoi.DVT) == 0) return coThemMoi;
-        
-        gotoxy(TX + 11, TY + 9);
-        int sl = NhapSoNguyen();
-        if (sl == -1) return coThemMoi; 
-        vtMoi.SLTON = sl;
-        ThemNodeVaoCay(root, vtMoi);
-        coThemMoi = true;
-        searchStr[0] = '\0';
-		gotoxy(SEARCH_X, SEARCH_Y); 
-		SetColor(15, 0); 
-		printf("%-35s", "");
-        capNhatMang(root, mangPhu, n);
-        viTriBang = 0;
-        VATTU* vtTam = NULL;
-        locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam); 
-        
-        SetColor(15, 11); 
-        gotoxy(TX + 2, TY + 11); 
-		cout << "=> THEM THANH CONG";
-        Sleep(800); 
-        gotoxy(TX + 2, TY + 11); 
-		printf("%-25s", " ");
     }
 }
 
@@ -314,66 +480,254 @@ bool XuLyXoaVT(PTRVATTU &root, DS_NHANVIEN &dsnv, VATTU* &vtDangChon, PTRVATTU* 
         return false;
     }
     
-    SetColor(15, 12); 
-    gotoxy(LX + 2, GY - 1);
-    printf("Xac nhan xoa [%s]? (Y/N) : ", vtDangChon->TENVT);
-    
-    char c = Confirm(); 
-    if(toupper(c) == 'Y'){
-        bool thanhCong = false;
-        char maXoa[11];
-        strcpy(maXoa, vtDangChon->MAVT);
-        XoaVatTu(root, maXoa, thanhCong); 
-        if(thanhCong){
-            capNhatMang(root, mangPhu, n);
-            if(viTriBang >= n && n > 0) viTriBang = n - 1;
-            VATTU* vtTam = NULL;
-            locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
-            vtDangChon = vtTam;
-            infoVT(vtTam);
-            gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
-            SetColor(15, 10);
-            gotoxy(LX + 2, GY - 1); printf("=> DA XOA VAT TU THANH CONG");
-            Sleep(1200);
-        }
-        gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
-        return thanhCong;
-    }
-    
+    // Xoa dong cu
     gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
-    return false;
+    
+    // --- Hien YES/NO tren 1 dong ---
+    int viTriChon = 0; // 0: YES, 1: NO
+    while(true){
+        SetColor(15, 12);
+        gotoxy(LX + 2, GY - 1); 
+        printf("Xac nhan xoa [%s]? ", vtDangChon->TENVT);
+        
+        // Nut YES
+        if(viTriChon == 0) SetColor(0, 10);
+        else               SetColor(15, 0);
+        printf("  [ YES ]  ");
+        
+        // Nut NO
+        if(viTriChon == 1) SetColor(0, 12);
+        else               SetColor(15, 0);
+        printf("  [ NO ]  ");
+        
+        SetColor(15, 0);
+        hideCursor();
+        
+        char xn = _getch();
+        
+        // --- Mui ten ---
+        if(xn == 224 || xn == -32 || xn == 0){
+            xn = _getch();
+            if(xn == 75 || xn == 72)      viTriChon = 0; // trai, len
+            else if(xn == 77 || xn == 80) viTriChon = 1; // phai, xuong
+            continue;
+        }
+        
+        // --- ESC = huy ---
+        if(xn == 27){
+		    gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+		    SetColor(15, 12);
+		    gotoxy(LX + 2, GY - 1); printf("Da huy xoa!");
+		    Sleep(800);
+		    gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+		    SetColor(15, 0);
+		    return false;
+		}
+        
+        // --- Enter ---
+        if(xn == 13){
+            gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+            
+            // NO = huy
+            if(viTriChon == 1){
+				gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+			    SetColor(15, 12);
+			    gotoxy(LX + 2, GY - 1); printf("Da huy xoa!");
+			    Sleep(800);
+			    gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+			    SetColor(15, 0);
+			    return false;
+			}
+            
+            // YES = xoa
+            bool thanhCong = false;
+            char maXoa[11];
+            strcpy(maXoa, vtDangChon->MAVT);
+            XoaVatTu(root, maXoa, thanhCong);
+            if(thanhCong){
+                capNhatMang(root, mangPhu, n);
+                if(viTriBang >= n && n > 0) viTriBang = n - 1;
+                VATTU* vtTam = NULL;
+                locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+                vtDangChon = vtTam;
+                infoVT(vtTam);
+                SetColor(15, 10);
+                gotoxy(LX + 2, GY - 1); printf("=> DA XOA VAT TU THANH CONG");
+                Sleep(1200);
+                gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+            }
+            return thanhCong;
+        }
+    }
 }
 
 void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATTU* vtDangChon){
     if(vtDangChon == NULL) return;
     
+    // Hien thi du lieu hien tai
     SetColor(15, 0);
-    gotoxy(SX + 11, SY + 3); printf("%-20s", vtDangChon->MAVT); 
+    gotoxy(SX + 11, SY + 3); printf("%-20s", vtDangChon->MAVT);
     gotoxy(SX + 11, SY + 5); printf("%-20s", vtDangChon->TENVT);
     gotoxy(SX + 11, SY + 7); printf("%-20s", vtDangChon->DVT);
     gotoxy(SX + 11, SY + 9); printf("%-20d", vtDangChon->SLTON);
     
-    gotoxy(SX + 11, SY + 5);
-    char tenMoi[50];
-    strcpy(tenMoi, vtDangChon->TENVT); 
-    NhapChuoi(tenMoi, 25);
-    if(strlen(tenMoi) == 0) return; 
+    // Ve nut XAC NHAN
+    SetColor(15, 0);
+    gotoxy(SX + 11, SY + 11);
+    printf("  [ XAC NHAN ]  ");
     
-    gotoxy(SX + 11, SY + 7);
-    char dvtMoi[20];
-    strcpy(dvtMoi, vtDangChon->DVT); 
-    NhapChuoi(dvtMoi, 10);
-    if(strlen(dvtMoi) == 0) return; 
-    strcpy(vtDangChon->TENVT, tenMoi);
-    strcpy(vtDangChon->DVT, dvtMoi);
-    VATTU* vtTam = NULL;
-    locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
-    infoVT(vtDangChon);
+    // Copy du lieu cu vao bien tam de sua
+    char tenMoi[50];  strcpy(tenMoi, vtDangChon->TENVT);
+    char dvtMoi[20];  strcpy(dvtMoi, vtDangChon->DVT);
     
-    SetColor(15, 10);
-    gotoxy(SX + 2, SY + 11); printf("=> SUA THANH CONG");
-    Sleep(1200);
-    gotoxy(SX + 2, SY + 11); printf("%-25s", " ");
+    // field 0: TENVT, field 1: DVT, field 2: nut XAC NHAN
+    int field = 0;
+    
+    while(true){
+        // --- Highlight ---
+        // MAVT và SLTON khong sua
+        SetColor(15, 0);
+        gotoxy(SX + 11, SY + 3); printf("%-20s", vtDangChon->MAVT);
+        gotoxy(SX + 11, SY + 9); printf("%-20d", vtDangChon->SLTON);
+
+        gotoxy(SX + 11, SY + 5); printf("%-20s", tenMoi);
+        gotoxy(SX + 11, SY + 7); printf("%-20s", dvtMoi);
+
+        // Nut XAC NHAN
+        if(field == 2) SetColor(0, 10);
+        else           SetColor(15, 0);
+        gotoxy(SX + 11, SY + 11);
+        printf("  [ XAC NHAN ]  ");
+        SetColor(15, 0);
+        
+        // --- Cursor ---
+        if(field == 2){
+            hideCursor();
+        }
+        else{
+            int cursorX;
+            int cursorY;
+            if(field == 0){ cursorX = SX + 11 + strlen(tenMoi); cursorY = SY + 5; }
+            else           { cursorX = SX + 11 + strlen(dvtMoi); cursorY = SY + 7; }
+            gotoxy(cursorX, cursorY);
+            showCursor();
+        }
+        
+        char nut = _getch();
+        
+        // --- Mui ten ---
+        if(nut == 224 || nut == -32 || nut == 0){
+            nut = _getch();
+            if(nut == 72)      // ?
+                field = (field > 0) ? field - 1 : 2;
+            else if(nut == 80) // ?
+                field = (field < 2) ? field + 1 : 0;
+            continue;
+        }
+        
+        // --- ESC ---
+        if(nut == 27){
+            SetColor(15, 0);
+            gotoxy(SX + 11, SY + 11); printf("%-18s", " ");
+            hideCursor();
+            return;
+        }
+        
+        // --- Backspace ---
+        if(nut == 8){
+            if(field == 0){ int l = strlen(tenMoi); if(l > 0) tenMoi[l-1] = '\0'; }
+            else if(field == 1){ int l = strlen(dvtMoi); if(l > 0) dvtMoi[l-1] = '\0'; }
+            continue;
+        }
+        
+        // --- Enter ---
+        if(nut == 13){
+            if(field != 2){
+                field = (field < 2) ? field + 1 : 2;
+                continue;
+            }
+            
+            // xoa khoang trang truoc khi luu
+            int l1 = strlen(tenMoi);
+            while(l1 > 0 && tenMoi[l1-1] == ' ') tenMoi[--l1] = '\0';
+            int l2 = strlen(dvtMoi);
+            while(l2 > 0 && dvtMoi[l2-1] == ' ') dvtMoi[--l2] = '\0';
+            
+            // Validate
+            if(strlen(tenMoi) == 0){
+                field = 0;
+                SetColor(15, 12);
+                gotoxy(SX + 2, SY + 12); cout << "Loi: Chua nhap Ten VT ";
+                Sleep(1500);
+                gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
+                continue;
+            }
+            if(strlen(dvtMoi) == 0){
+                field = 1;
+                SetColor(15, 12);
+                gotoxy(SX + 2, SY + 12); cout << "Loi: Chua nhap DVT    ";
+                Sleep(1500);
+                gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
+                continue;
+            }
+            
+            // Luu
+            strcpy(vtDangChon->TENVT, tenMoi);
+            strcpy(vtDangChon->DVT, dvtMoi);
+            VATTU* vtTam = NULL;
+            locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+            infoVT(vtDangChon);
+            SetColor(15, 10);
+            gotoxy(SX + 2, SY + 12); cout << "=> SUA THANH CONG";
+            Sleep(800);
+            gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
+            SetColor(15, 0);
+            gotoxy(SX + 11, SY + 11); printf("%-18s", " ");
+            hideCursor();
+            return;
+        }
+        
+        // --- Ky tu ---
+        if(nut >= 32 && nut <= 126){
+            if(field == 0){
+                int l = strlen(tenMoi);
+                if(l < 24){
+                    if(nut == ' '){
+                        if(l != 0 && tenMoi[l-1] != ' '){
+                            tenMoi[l] = ' '; tenMoi[l+1] = '\0';
+                        }
+                    }
+                    else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+                        if(l == 0 || tenMoi[l-1] == ' '){
+                            if(nut >= 'a' && nut <= 'z') nut -= 32;
+                        } else {
+                            if(nut >= 'A' && nut <= 'Z') nut += 32;
+                        }
+                        tenMoi[l] = nut; tenMoi[l+1] = '\0';
+                    }
+                }
+            }
+            else if(field == 1){
+                int l = strlen(dvtMoi);
+                if(l < 9){
+                    if(nut == ' '){
+                        if(l != 0 && dvtMoi[l-1] != ' '){
+                            dvtMoi[l] = ' '; dvtMoi[l+1] = '\0';
+                        }
+                    }
+                    else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+                        if(l == 0 || dvtMoi[l-1] == ' '){
+                            if(nut >= 'a' && nut <= 'z') nut -= 32;
+                        } else {
+                            if(nut >= 'A' && nut <= 'Z') nut += 32;
+                        }
+                        dvtMoi[l] = nut; dvtMoi[l+1] = '\0';
+                    }
+                }
+            }
+            continue;
+        }
+    }
 }
 
 // ==================== TAB IN DANH SACH VAT TU ====================
@@ -387,154 +741,153 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
     char canhBao[60] = "";
 
     while (true) {
-    // ===== CH? V? L?I KHI C?N =====
-    system("cls");
-    drawBox(TX2, TY2, TW2, TH2);
-
-    SetColor(15, 12);
-    int tieuDeX = TX2 + (TW2 - 30) / 2;
-    gotoxy(tieuDeX, TY2 + 1);
-    cout << "[ DANH SACH VAT TU TON KHO ]";
-
-    SetColor(15, 8);
-    gotoxy(TX2 + 2, TY2 + 2);
-    printf("Tong: %d vat tu", n);
-
-    char strTrang[30];
-    sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
-    gotoxy(TX2 + TW2 - (int)strlen(strTrang), TY2 + 2);
-    cout << strTrang;
-
-    SetColor(15, 12);
-    gotoxy(TX2 + 1, TY2 + 3);
-    printf(" %-4s %c %-12s %c %-45s %c %-10s %c %-8s",
-           "STT",       (char)179,
-           "MA VAT TU", (char)179,
-           "TEN VAT TU",(char)179,
-           "DVT",       (char)179,
-           "SL TON");
-
-    gotoxy(TX2, TY2 + 4);
-    cout << (char)195;
-    for (int i = 0; i < TW2; i++) cout << (char)196;
-    cout << (char)180;
-
-    int batDau = trang * PAGE2;
-    int ketThuc = batDau + PAGE2;
-    if (ketThuc > n) ketThuc = n;
-
-    for (int i = batDau; i < ketThuc; i++) {
-        int row = i - batDau;
-        SetColor(15, 9);
-        gotoxy(TX2 + 1, DATA_Y + row);
-        printf(" %-4d %c %-12s %c %-45s %c %-10s %c %-8d",
-               i + 1,                   (char)179,
-               mangPhu[i]->data.MAVT,   (char)179,
-               mangPhu[i]->data.TENVT,  (char)179,
-               mangPhu[i]->data.DVT,    (char)179,
-               mangPhu[i]->data.SLTON);
-    }
-
-    SetColor(15, 9);
-    for (int i = ketThuc - batDau; i < PAGE2; i++) {
-        gotoxy(TX2 + 1, DATA_Y + i);
-        printf("%-118s", " ");
-    }
-
-    SetColor(15, 12);
-    gotoxy(TX2, TY2 + TH2 - 1);
-    cout << (char)195;
-    for (int i = 0; i < TW2; i++) cout << (char)196;
-    cout << (char)180;
-
-    int tongSL = 0;
-    for (int i = batDau; i < ketThuc; i++)
-        tongSL += mangPhu[i]->data.SLTON;
-
-    SetColor(15, 8);
-    gotoxy(TX2 + 2, TY2 + TH2);
-    printf("Tong SL ton (trang nay): %d", tongSL);
-
-    // Xoa vung canh bao
-    gotoxy(TX2 + 45, TY2 + TH2);
-    printf("%-50s", " ");
-
-    SetColor(9, 15);
-    gotoxy(0, GY);
-    printf("%-140s", " ");
-    gotoxy(1, GY);
-    cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
-    SetColor(15, 9);
-
-    // ===== V?NG L?P Ð?C PHÍM - KHÔNG V? L?I =====
-    while (true) {
-        hideCursor();
-        char nut = _getch();
-
-        if (nut == 27) return; // ESC thoat
-
-        if (nut == 224 || nut == -32 || nut == 0) {
-            nut = _getch();
-            if (nut == 75) { // mui ten TRAI
-                if (trang > 0) {
-                    trang--;
-                    break; // thoat vong doc phim -> ve lai trang moi
-                } else {
-                    // CHI IN CANH BAO TAI CHO, KHONG VE LAI
-				SetColor(15, 12);
-				char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
-				int tbX = (140 - (int)strlen(tb)) / 2;
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%s", tb);
-				Sleep(1500);
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%-50s", " ");
-                }
-            } else if (nut == 77) { // mui ten PHAI
-                if (trang < tongTrang - 1) {
-                    trang++;
-                    break; // thoat vong doc phim -> ve lai trang moi
-                } else {
-                    // CHI IN CANH BAO TAI CHO, KHONG VE LAI
-				SetColor(15, 12);
-				char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
-				int tbX = (140 - (int)strlen(tb)) / 2;
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%s", tb);
-				Sleep(1500);
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%-50s", " ");
-                }
-            }
-        } else if (nut == ',') {
-            if (trang > 0) { trang--; break; }
-            else {
-				SetColor(15, 12);
-				char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
-				int tbX = (140 - (int)strlen(tb)) / 2;
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%s", tb);
-				Sleep(1500);
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%-50s", " ");
-            }
-        } else if (nut == '.') {
-            if (trang < tongTrang - 1) { trang++; break; }
-            else {
-				SetColor(15, 12);
-				char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
-				int tbX = (140 - (int)strlen(tb)) / 2;
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%s", tb);
-				Sleep(1500);
-				gotoxy(tbX, TY2 + TH2- 1);
-				printf("%-50s", " ");	
-            }
-        }
-        // phim khac: tiep tuc doc, khong lam gi
-    }
-
-}
+	    // ===== CH? V? L?I KHI C?N =====
+	    system("cls");
+	    drawBox(TX2, TY2, TW2, TH2);
+	
+	    SetColor(15, 12);
+	    int tieuDeX = TX2 + (TW2 - 30) / 2;
+	    gotoxy(tieuDeX, TY2 + 1);
+	    cout << "[ DANH SACH VAT TU TON KHO ]";
+	
+	    SetColor(15, 8);
+	    gotoxy(TX2 + 2, TY2 + 2);
+	    printf("Tong: %d vat tu", n);
+	
+	    char strTrang[30];
+	    sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
+	    gotoxy(TX2 + TW2 - (int)strlen(strTrang), TY2 + 2);
+	    cout << strTrang;
+	
+	    SetColor(15, 12);
+	    gotoxy(TX2 + 1, TY2 + 3);
+	    printf(" %-4s %c %-12s %c %-45s %c %-10s %c %-8s",
+	           "STT",       (char)179,
+	           "MA VAT TU", (char)179,
+	           "TEN VAT TU",(char)179,
+	           "DVT",       (char)179,
+	           "SL TON");
+	
+	    gotoxy(TX2, TY2 + 4);
+	    cout << (char)195;
+	    for (int i = 0; i < TW2; i++) cout << (char)196;
+	    cout << (char)180;
+	
+	    int batDau = trang * PAGE2;
+	    int ketThuc = batDau + PAGE2;
+	    if (ketThuc > n) ketThuc = n;
+	
+	    for (int i = batDau; i < ketThuc; i++) {
+	        int row = i - batDau;
+	        SetColor(15, 9);
+	        gotoxy(TX2 + 1, DATA_Y + row);
+	        printf(" %-4d %c %-12s %c %-45s %c %-10s %c %-8d",
+	               i + 1,                   (char)179,
+	               mangPhu[i]->data.MAVT,   (char)179,
+	               mangPhu[i]->data.TENVT,  (char)179,
+	               mangPhu[i]->data.DVT,    (char)179,
+	               mangPhu[i]->data.SLTON);
+	    }
+	
+	    SetColor(15, 9);
+	    for (int i = ketThuc - batDau; i < PAGE2; i++) {
+	        gotoxy(TX2 + 1, DATA_Y + i);
+	        printf("%-118s", " ");
+	    }
+	
+	    SetColor(15, 12);
+	    gotoxy(TX2, TY2 + TH2 - 1);
+	    cout << (char)195;
+	    for (int i = 0; i < TW2; i++) cout << (char)196;
+	    cout << (char)180;
+	
+	    int tongSL = 0;
+	    for (int i = batDau; i < ketThuc; i++)
+	        tongSL += mangPhu[i]->data.SLTON;
+	
+	    SetColor(15, 8);
+	    gotoxy(TX2 + 2, TY2 + TH2);
+	    printf("Tong SL ton (trang nay): %d", tongSL);
+	
+	    // Xoa vung canh bao
+	    gotoxy(TX2 + 45, TY2 + TH2);
+	    printf("%-50s", " ");
+	
+	    SetColor(9, 15);
+	    gotoxy(0, GY);
+	    printf("%-140s", " ");
+	    gotoxy(1, GY);
+	    cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
+	    SetColor(15, 9);
+	
+	    // ===== V?NG L?P Ð?C PHÍM - KHÔNG V? L?I =====
+	    while (true) {
+	        hideCursor();
+	        char nut = _getch();
+	
+	        if (nut == 27) return; // ESC thoat
+	
+	        if (nut == 224 || nut == -32 || nut == 0) {
+	            nut = _getch();
+	            if (nut == 75) { // mui ten TRAI
+	                if (trang > 0) {
+	                    trang--;
+	                    break; // thoat vong doc phim -> ve lai trang moi
+	                } else {
+	                    // CHI IN CANH BAO TAI CHO, KHONG VE LAI
+					SetColor(15, 12);
+					char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
+					int tbX = (140 - (int)strlen(tb)) / 2;
+					gotoxy(tbX, TY2 + TH2);
+					printf("%s", tb);
+					Sleep(1500);
+					gotoxy(tbX, TY2 + TH2);
+					printf("%-50s", " ");
+	                }
+	            } else if (nut == 77) { // mui ten PHAI
+	                if (trang < tongTrang - 1) {
+	                    trang++;
+	                    break; // thoat vong doc phim -> ve lai trang moi
+	                } else {
+	                    // CHI IN CANH BAO TAI CHO, KHONG VE LAI
+					SetColor(15, 12);
+					char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
+					int tbX = (140 - (int)strlen(tb)) / 2;
+					gotoxy(tbX, TY2 + TH2);
+					printf("%s", tb);
+					Sleep(1500);
+					gotoxy(tbX, TY2 + TH2);
+					printf("%-50s", " ");
+	                }
+	            }
+	        } else if (nut == ',') {
+	            if (trang > 0) { trang--; break; }
+	            else {
+					SetColor(15, 12);
+					char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
+					int tbX = (140 - (int)strlen(tb)) / 2;
+					gotoxy(tbX, TY2 + TH2);
+					printf("%s", tb);
+					Sleep(1500);
+					gotoxy(tbX, TY2 + TH2);
+					printf("%-50s", " ");
+	            }
+	        } else if (nut == '.') {
+	            if (trang < tongTrang - 1) { trang++; break; }
+	            else {
+					SetColor(15, 12);
+					char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
+					int tbX = (140 - (int)strlen(tb)) / 2;
+					gotoxy(tbX, TY2 + TH2);
+					printf("%s", tb);
+					Sleep(1500);
+					gotoxy(tbX, TY2 + TH2);
+					printf("%-50s", " ");	
+	            }
+	        }
+	        // phim khac: tiep tuc doc, khong lam gi
+	    }
+	}
 }
 
 void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
@@ -565,10 +918,10 @@ void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
             else if(nut == 60){ //F2-THEM
 				XuLyThemVT(root, mangPhu, n, searchStr, viTriBang);
     		}
-            else if(nut == 61){ //F3 -Sua 
+            else if(nut == 61){ // F3-SUA
 				XuLySuaVT(mangPhu, n, searchStr, viTriBang, vtDangChon);
 			}
-            else if(nut == 83){ //DEl- xoa
+            else if(nut == 83){  // DEL-XOA
 				if(vtDangChon != NULL){
         			XuLyXoaVT(root, dsnv, vtDangChon, mangPhu, n, searchStr, viTriBang);
 				}
@@ -896,161 +1249,425 @@ int locVaVeDanhSachNV(DS_NHANVIEN &dsnv, char* keyword, int viTriBang, NHANVIEN*
 void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
     if(dsnv.soluong >= MAX_NV){
         SetColor(15, 12);
-        gotoxy(TX + 2, TY + 11); cout << "=> DANH SACH DA DAY!";
+        gotoxy(TX + 2, TY + 12); cout << "=> DANH SACH DA DAY!";
         Sleep(1500);
-        gotoxy(TX + 2, TY + 11); printf("%-25s", " "); // Xóa thông báo
+        gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
         return;
     }
     
     while(true){
+        char ma[11]  = "";
+        char ho[50]  = "";
+        char ten[20] = "";
+        char phai[5] = "Nam";
+        int gioiTinh = 0; // 0: nam, 1: nu
+        
+        // Xoa vung nhap
         SetColor(15, 0);
         for(int i = 3; i <= 9; i += 2){
             gotoxy(TX + 12, TY + i);
             printf("%-20s", " ");
         }
-        char ma[11] = "";
-        char ho[50] = "";
-        char ten[20] = "";
-        char phai[5] = "";
+        // Ve nut XAC NHAN
+        gotoxy(TX + 12, TY + 11);
+        printf("  [ XAC NHAN ]  ");
+        
+        int field = 0;
+        
         while(true){
-            gotoxy(TX + 12, TY + 3);
-            ma[0] = '\0';
-            NhapMa(ma, 10);
-            if(strlen(ma) == 0) return ; // ESC -> thoát
-            if(TimKiemNhanVien(dsnv, ma) != -1){
-                SetColor(15, 12);
-                gotoxy(TX + 2, TY + 11); printf("%-25s", "Loi: Ma NV da ton tai!");
-                Sleep(1500);
-                gotoxy(TX + 2, TY + 11); printf("%-25s", " ");
-                gotoxy(TX + 12, TY + 3); printf("%-18s", " ");
-                SetColor(15, 0);
-            }else break;
+            // --- Highlight cac field ---
+            SetColor(15, 0);
+            for(int i = 3; i <= 9; i += 2){
+                int f = (i - 3) / 2;
+                gotoxy(TX + 12, TY + i);
+                if(f == 0)      printf("%-20s", ma);
+                else if(f == 1) printf("%-20s", ho);
+                else if(f == 2) printf("%-20s", ten);
+                else if(f == 3){
+				    if(gioiTinh == 0){ // mac dinh Nam
+				        SetColor(12,15);
+				        printf("[ Nam ]");
+				        SetColor(15,0);
+				        printf("   ");
+				        printf("[ Nu ]");
+				    }
+				    else{
+				        printf("[ Nam ]");
+				        printf("   ");
+				        SetColor(12,15);
+				        printf("[ Nu ]");
+				    }
+				    SetColor(15,0);
+				}
+            }
             
+            // --- Highlight nut XAC NHAN (field == 4) ---
+            if(field == 4) SetColor(0, 10);
+            else           SetColor(15, 0);
+            gotoxy(TX + 12, TY + 11);
+            printf("  [ XAC NHAN ]  ");
+            SetColor(15, 0);
+            
+            // --- Cursor ---
+            if(field == 4 || field == 3){
+                hideCursor();
+            }
+            else{
+                int cursorX;
+                int cursorY = TY + 3 + field * 2;
+                if(field == 0)      cursorX = TX + 12 + strlen(ma);
+                else if(field == 1) cursorX = TX + 12 + strlen(ho);
+                else if(field == 2) cursorX = TX + 12 + strlen(ten);
+                else                cursorX = TX + 12 + strlen(phai);
+                gotoxy(cursorX, cursorY);
+                showCursor();
+            }
+            
+            char nut = _getch();
+            
+            // --- Mui ten ---
+            if(nut == 224 || nut == -32 || nut == 0){
+                nut = _getch();
+                if(field == 3){
+                    if(nut == 75){ // trai
+                        gioiTinh = 0;
+                        strcpy(phai, "Nam");
+                    }
+                    else if(nut == 77){ // phai
+                        gioiTinh = 1;
+                        strcpy(phai, "Nu");
+                    }
+                    else if(nut == 72){ // len
+			            field = 2;
+			        }
+			        else if(nut == 80){ // xuong
+			            field = 4;
+			        }
+                    continue;
+                }
+                if(nut == 72)      field = (field > 0) ? field - 1 : 4; // len
+                else if(nut == 80) field = (field < 4) ? field + 1 : 0; // xuong
+                continue;
+            }
+            
+            // --- ESC ---
+            if(nut == 27){
+                SetColor(15, 0);
+                for(int i = 3; i <= 9; i += 2){
+                    gotoxy(TX + 12, TY + i);
+                    printf("%-20s", " ");
+                }
+                gotoxy(TX + 12, TY + 11); printf("%-18s", " ");
+                hideCursor();
+                return;
+            }
+            
+            // --- Backspace ---
+            if(nut == 8){
+                if(field == 0){      int l = strlen(ma);   if(l > 0) ma[l-1]   = '\0'; }
+                else if(field == 1){ int l = strlen(ho);   if(l > 0) ho[l-1]   = '\0'; }
+                else if(field == 2){ int l = strlen(ten);  if(l > 0) ten[l-1]  = '\0'; }
+                continue;
+            }
+            
+            // --- Enter ---
+            if(nut == 13){
+                if(field != 4){
+                    field = (field < 4) ? field + 1 : 4;
+                    continue;
+                }
+                
+                // Xoa khoang trang thua
+                int l1 = strlen(ho);   while(l1 > 0 && ho[l1-1]   == ' ') ho[--l1]   = '\0';
+                int l2 = strlen(ten);  while(l2 > 0 && ten[l2-1]  == ' ') ten[--l2]  = '\0';
+                
+                // Validate
+                if(strlen(ma) == 0){
+                    field = 0;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", "Loi: Chua nhap Ma NV!");
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    continue;
+                }
+                if(TimKiemNhanVien(dsnv, ma) != -1){
+                    field = 0;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", "Loi: Ma NV da ton tai!");
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    ma[0] = '\0';
+                    continue;
+                }
+                if(strlen(ho) == 0){
+                    field = 1;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", "Loi: Chua nhap Ho!");
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    continue;
+                }
+                if(strlen(ten) == 0){
+                    field = 2;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", "Loi: Chua nhap Ten!");
+                    Sleep(1500);
+                    gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                    continue;
+                }
+                
+                // Luu
+                NHANVIEN* nvMoi = new NHANVIEN;
+                strcpy(nvMoi->MANV, ma);
+                strcpy(nvMoi->HO,   ho);
+                strcpy(nvMoi->TEN,  ten);
+                strcpy(nvMoi->PHAI, phai);
+                nvMoi->dshd = NULL;
+                ThemNhanVien(dsnv, nvMoi);
+                
+                searchStr[0] = '\0';
+                gotoxy(SEARCH_X, SEARCH_Y);
+                SetColor(15, 0);
+                printf("%-35s", "");
+                viTriBang = 0;
+                NHANVIEN* nvTam = NULL;
+                locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
+                SetColor(15, 11);
+                gotoxy(TX + 2, TY + 12); printf("=> THEM THANH CONG!");
+                Sleep(800);
+                gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
+                hideCursor();
+                break;
+            }
+            
+            // --- Ky tu ---
+            if(nut >= 32 && nut <= 126){
+                if(field == 0){ // MA
+                    int l = strlen(ma); 
+                    if(l < 10){
+                        char c = nut;
+                        if(c >= 'a' && c <= 'z') c -= 32;
+                        if((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'){
+                            ma[l] = c; ma[l+1] = '\0';
+                        }
+                    }
+                }
+                else if(field == 1){ // HO
+                    int l = strlen(ho);
+                    if(l < 49){
+                        if(nut == ' '){
+                            if(l != 0 && ho[l-1] != ' '){ ho[l] = ' '; ho[l+1] = '\0'; }
+                        }
+                        else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+                            if(l == 0 || ho[l-1] == ' '){ if(nut >= 'a' && nut <= 'z') nut -= 32; }
+                            else                         { if(nut >= 'A' && nut <= 'Z') nut += 32; }
+                            ho[l] = nut; ho[l+1] = '\0';
+                        }
+                    }
+                }
+                else if(field == 2){ // TEN
+                    int l = strlen(ten);
+                    if(l < 19){
+                        if(nut == ' '){
+                            if(l != 0 && ten[l-1] != ' '){ ten[l] = ' '; ten[l+1] = '\0'; }
+                        }
+                        else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+                            if(l == 0 || ten[l-1] == ' '){ if(nut >= 'a' && nut <= 'z') nut -= 32; }
+                            else                          { if(nut >= 'A' && nut <= 'Z') nut += 32; }
+                            ten[l] = nut; ten[l+1] = '\0';
+                        }
+                    }
+                }
+                continue;
+            }
         }
-        gotoxy(TX + 12, TY + 5);
-        ho[0] = '\0';
-        NhapChuoi(ho, 49);
-        if(strlen(ho) == 0) return ; // ESC
-        
-        gotoxy(TX + 12, TY + 7);
-        ten[0] = '\0';
-        NhapChuoi(ten, 19);
-        if(strlen(ten) == 0) return ; 
-        
-        while(true){
-		    gotoxy(TX + 12, TY + 9);
-		    phai[0] = '\0';
-		    NhapChuoi(phai, 4);
-		    if(strlen(phai) == 0) return; // ESC
-		    if(_stricmp(phai, "Nam") == 0 || _stricmp(phai, "Nu") == 0) break;
-		    SetColor(15, 12);
-		    gotoxy(TX + 2, TY + 11); printf("%-25s", "Loi: Chi nhap Nam/Nu!");
-		    Sleep(1500);
-		    gotoxy(TX + 2, TY + 11); printf("%-25s", " ");
-		    gotoxy(TX + 12, TY + 9); printf("%-10s", " ");
-		}
-        
-        // tao nv moi
-        NHANVIEN* nvMoi = new NHANVIEN;
-        strcpy(nvMoi->MANV, ma);
-        strcpy(nvMoi->HO, ho);
-        strcpy(nvMoi->TEN, ten);
-        strcpy(nvMoi->PHAI, phai);
-        nvMoi->dshd = NULL;
-        ThemNhanVien(dsnv, nvMoi);
-        
-        //update bang
-        searchStr[0] = '\0';
-        gotoxy(SEARCH_X, SEARCH_Y); 
-		SetColor(15, 0); 
-		printf("%-35s", "");
-        viTriBang = 0;
-        NHANVIEN* nvTam = NULL;
-        locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
-        
-        SetColor(15, 11);
-        gotoxy(TX + 2, TY + 11); printf("=> THEM THANH CONG!");
-        Sleep(1200);
-        gotoxy(TX + 2, TY + 11); printf("%-25s", " ");
     }
 }
 
 void XuLySuaNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, NHANVIEN* nvDangChon){
-    if(nvDangChon == NULL) 
-		return;
+    if(nvDangChon == NULL) return;
     
-    char hoCu[50], tenCu[20], phaiCu[5];
-    strcpy(hoCu, nvDangChon->HO);
-    strcpy(tenCu, nvDangChon->TEN);
-    strcpy(phaiCu, nvDangChon->PHAI);
+    // Copy du lieu vao bien tam
+    char hoMoi[50],  tenMoi[20], phaiMoi[5];
+    strcpy(hoMoi,   nvDangChon->HO);
+    strcpy(tenMoi,  nvDangChon->TEN);
+    strcpy(phaiMoi, nvDangChon->PHAI);
+    int gioiTinh = (_stricmp(phaiMoi, "Nu") == 0) ? 1 : 0;
     
+    // Hien thi du lieu hien tai
     SetColor(15, 0);
     gotoxy(SX + 11, SY + 3); printf("%-20s", nvDangChon->MANV);
-    gotoxy(SX + 11, SY + 5); printf("%-20s", nvDangChon->HO);
-    gotoxy(SX + 11, SY + 7); printf("%-20s", nvDangChon->TEN);
-    gotoxy(SX + 11, SY + 9); printf("%-5s",  nvDangChon->PHAI);
+    gotoxy(SX + 11, SY + 5); printf("%-20s", hoMoi);
+    gotoxy(SX + 11, SY + 7); printf("%-20s", tenMoi);
+    gotoxy(SX + 11, SY + 9); printf("%-20s", phaiMoi);
     
-    //rut nv khoi ds
-    int viTri = TimKiemNhanVien(dsnv, nvDangChon->MANV);
-    if(viTri == -1) return;
-    NHANVIEN* nvSua = dsnv.ds[viTri];
-    for(int i = viTri; i < dsnv.soluong - 1; i++)
-        dsnv.ds[i] = dsnv.ds[i + 1];
-    dsnv.soluong--;
+    // Ve nut XAC NHAN
+    gotoxy(SX + 11, SY + 11);
+    printf("  [ XAC NHAN ]  ");
     
-    gotoxy(SX + 11, SY + 5);
-    NhapChuoi(nvSua->HO, 49);
-    if(strlen(nvSua->HO) == 0){ 
-        strcpy(nvSua->HO, hoCu);
-        strcpy(nvSua->TEN, tenCu);
-        strcpy(nvSua->PHAI, phaiCu);
-        ThemNhanVien(dsnv, nvSua);
-        return;
-    }
+    // field 0: HO, field 1: TEN, field 2: PHAI, field 3: nút XAC NHAN
+    int field = 0;
     
-    gotoxy(SX + 11, SY + 7);
-    NhapChuoi(nvSua->TEN, 19);
-    if(strlen(nvSua->TEN) == 0){ 
-        strcpy(nvSua->HO, hoCu);
-        strcpy(nvSua->TEN, tenCu);
-        strcpy(nvSua->PHAI, phaiCu);
-        ThemNhanVien(dsnv, nvSua);
-        return;
-    }
     while(true){
-        gotoxy(SX + 11, SY + 9);
-        NhapChuoi(nvSua->PHAI, 4);
-        if(strlen(nvSua->PHAI) == 0){ 
-            strcpy(nvSua->HO, hoCu);
-            strcpy(nvSua->TEN, tenCu);
-            strcpy(nvSua->PHAI, phaiCu);
-            ThemNhanVien(dsnv, nvSua);
+        // --- Highlight ---
+        SetColor(15, 0);
+        gotoxy(SX + 11, SY + 3); printf("%-20s", nvDangChon->MANV);// MANV (khong sua)
+        gotoxy(SX + 11, SY + 5); printf("%-20s", hoMoi); // HO
+        gotoxy(SX + 11, SY + 7); printf("%-20s", tenMoi);// TEN
+        gotoxy(SX + 11, SY + 9);// PHAI: Nam/Nu 
+        if(gioiTinh == 0){ 
+			SetColor(12, 15); 
+			printf("[ Nam ]"); 
+			SetColor(15, 0); 
+			printf("   [ Nu ]"); 
+		}
+        else{ 
+			SetColor(15, 0);  
+			printf("[ Nam ]");                  
+			printf("   "); SetColor(12, 15); 
+			printf("[ Nu ]"); 
+		}
+        SetColor(15, 0);
+        
+        // Nút XAC NHAN
+        if(field == 3) SetColor(0, 10);
+        else           SetColor(15, 0);
+        gotoxy(SX + 11, SY + 11);
+        printf("  [ XAC NHAN ]  ");
+        SetColor(15, 0);
+        
+        // --- Cursor ---
+        if(field == 2 || field == 3){
+            hideCursor();
+        }
+        else{
+            int cursorX, cursorY;
+            if(field == 0){ cursorX = SX + 11 + strlen(hoMoi);  cursorY = SY + 5; }
+            else           { cursorX = SX + 11 + strlen(tenMoi); cursorY = SY + 7; }
+            gotoxy(cursorX, cursorY);
+            showCursor();
+        }
+        
+        char nut = _getch();
+        
+        // --- Mui ten ---
+        if(nut == 224 || nut == -32 || nut == 0){
+            nut = _getch();
+            if(field == 2){
+                if(nut == 75){ gioiTinh = 0; strcpy(phaiMoi, "Nam"); } // trai
+                else if(nut == 77){ gioiTinh = 1; strcpy(phaiMoi, "Nu"); }  // phai
+                else if(nut == 72) field = 1; // len
+                else if(nut == 80) field = 3; // xuong
+            }
+            else{
+                if(nut == 72)      field = (field > 0) ? field - 1 : 3; // len
+                else if(nut == 80) field = (field < 3) ? field + 1 : 0; // xuong
+            }
+            continue;
+        }
+        
+        // --- ESC ---
+        if(nut == 27){
+            SetColor(15, 0);
+            gotoxy(SX + 11, SY + 5); printf("%-20s", nvDangChon->HO);
+            gotoxy(SX + 11, SY + 7); printf("%-20s", nvDangChon->TEN);
+            gotoxy(SX + 11, SY + 9); printf("%-20s", nvDangChon->PHAI);
+            gotoxy(SX + 11, SY + 11); printf("%-18s", " ");
+            hideCursor();
             return;
         }
-        if(_stricmp(nvSua->PHAI, "Nam") == 0 || _stricmp(nvSua->PHAI, "Nu") == 0) break;
-        SetColor(15, 12);
-        gotoxy(SX + 2, SY + 11); printf("%-25s", "Loi: Chi nhap Nam/Nu!");
-        Sleep(1500);
-        gotoxy(SX + 2, SY + 11); printf("%-25s", " ");
-        gotoxy(SX + 11, SY + 9); printf("%-10s", " ");
+        
+        // --- Backspace ---
+        if(nut == 8){
+            if(field == 0){ int l = strlen(hoMoi);  if(l > 0) hoMoi[l-1]  = '\0'; }
+            else if(field == 1){ int l = strlen(tenMoi); if(l > 0) tenMoi[l-1] = '\0'; }
+            continue;
+        }
+        
+        // --- Enter ---
+        if(nut == 13){
+            if(field != 3){
+                field = (field < 3) ? field + 1 : 3;
+                continue;
+            }
+            
+            // Xoa khoang trang  truoc khi luu
+            int l1 = strlen(hoMoi);  while(l1 > 0 && hoMoi[l1-1]  == ' ') hoMoi[--l1]  = '\0';
+            int l2 = strlen(tenMoi); while(l2 > 0 && tenMoi[l2-1] == ' ') tenMoi[--l2] = '\0';
+            
+            // Validate
+            if(strlen(hoMoi) == 0){
+                field = 0;
+                SetColor(15, 12);
+                gotoxy(SX + 2, SY + 12); printf("%-25s", "Loi: Chua nhap Ho!");
+                Sleep(1500);
+                gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
+                continue;
+            }
+            if(strlen(tenMoi) == 0){
+                field = 1;
+                SetColor(15, 12);
+                gotoxy(SX + 2, SY + 12); printf("%-25s", "Loi: Chua nhap Ten!");
+                Sleep(1500);
+                gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
+                continue;
+            }
+            
+            // Luu
+            strcpy(nvDangChon->HO,   hoMoi);
+            strcpy(nvDangChon->TEN,  tenMoi);
+            strcpy(nvDangChon->PHAI, phaiMoi);
+            SetColor(15, 0);
+			gotoxy(SX + 11, SY + 9);
+			printf("%-25s", " ");
+            
+            viTriBang = TimKiemNhanVien(dsnv, nvDangChon->MANV);
+            NHANVIEN* nvTam = NULL;
+            locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
+            infoNV(nvTam);
+            SetColor(15, 10);
+            gotoxy(SX + 2, SY + 12); printf("=> SUA THANH CONG!");
+            Sleep(800);
+            gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
+            SetColor(15, 0);
+            gotoxy(SX + 11, SY + 11); printf("%-18s", " ");
+            hideCursor();
+            return;
+        }
+        
+        // --- Ky tu ---
+        if(nut >= 32 && nut <= 126){
+            if(field == 0){ // HO
+                int l = strlen(hoMoi);
+                if(l < 49){
+                    if(nut == ' '){
+                        if(l != 0 && hoMoi[l-1] != ' '){ hoMoi[l] = ' '; hoMoi[l+1] = '\0'; }
+                    }
+                    else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+                        if(l == 0 || hoMoi[l-1] == ' '){ if(nut >= 'a' && nut <= 'z') nut -= 32; }
+                        else                            { if(nut >= 'A' && nut <= 'Z') nut += 32; }
+                        hoMoi[l] = nut; hoMoi[l+1] = '\0';
+                    }
+                }
+            }
+            else if(field == 1){ // TEN
+                int l = strlen(tenMoi);
+                if(l < 19){
+                    if(nut == ' '){
+                        if(l != 0 && tenMoi[l-1] != ' '){ tenMoi[l] = ' '; tenMoi[l+1] = '\0'; }
+                    }
+                    else if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z')){
+                        if(l == 0 || tenMoi[l-1] == ' '){ if(nut >= 'a' && nut <= 'z') nut -= 32; }
+                        else                             { if(nut >= 'A' && nut <= 'Z') nut += 32; }
+                        tenMoi[l] = nut; tenMoi[l+1] = '\0';
+                    }
+                }
+            }
+            continue;
+        }
     }
-    
-    ThemNhanVien(dsnv, nvSua);
-    for(int i = 3; i <= 9; i += 2){
-        gotoxy(SX + 11, SY + i);
-        printf("%-20s", " ");
-    }
-    
-    viTriBang = TimKiemNhanVien(dsnv, nvSua->MANV); 
-    NHANVIEN* nvTam = NULL;
-    locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
-    infoNV(nvTam); 
-    
-    SetColor(15, 10);
-    gotoxy(SX + 2, SY + 11); printf("=> SUA THANH CONG!");
-    Sleep(1500);
-    gotoxy(SX + 2, SY + 11); printf("%-25s", " ");
 }
+
 void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &viTriBang){
     if(nvDangChon == NULL) return;
     
@@ -1064,36 +1681,88 @@ void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &vi
         return;
     }
     
-    SetColor(15, 12);
-    gotoxy(LX + 2, GY - 1);
-    printf("Xac nhan xoa [%s %s]? (Y/N): ", nvDangChon->HO, nvDangChon->TEN);
-    
-    char c = Confirm();
+    // Xoa dong cu
     gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
     
-    if(toupper(c) == 'Y'){
-        int viTri = TimKiemNhanVien(dsnv, nvDangChon->MANV);
-        if(viTri == -1) return;
+    // --- Hien YES/NO trên 1 dòng ---
+    int viTriChon = 0; // 0: YES, 1: NO
+    while(true){
+        SetColor(15, 12);
+        gotoxy(LX + 2, GY - 1);
+        printf("Xac nhan xoa [%s %s]? ", nvDangChon->HO, nvDangChon->TEN);
         
-        delete dsnv.ds[viTri];
-        for(int i = viTri; i < dsnv.soluong - 1; i++)
-            dsnv.ds[i] = dsnv.ds[i + 1];
-        dsnv.soluong--;
+        // Nút YES
+        if(viTriChon == 0) SetColor(0, 10);
+        else               SetColor(15, 0);
+        printf("  [ YES ]  ");
         
-        if(viTriBang >= dsnv.soluong && dsnv.soluong > 0){
-            viTriBang = dsnv.soluong - 1;
-        }else if (dsnv.soluong == 0) 
-    		viTriBang = 0;
+        // Nút NO
+        if(viTriChon == 1) SetColor(0, 12);
+        else               SetColor(15, 0);
+        printf("  [ NO ]  ");
         
-        NHANVIEN* nvTam = NULL;
-        locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
-        infoNV(nvTam);
+        SetColor(15, 0);
+        hideCursor();
         
-        SetColor(15, 10);
-        gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
-        gotoxy(LX + 2, GY - 1); printf("=> XOA NHAN VIEN THANH CONG");
-        Sleep(800);
-        gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+        char xn = _getch();
+        
+        // --- Mui ten ---
+        if(xn == 224 || xn == -32 || xn == 0){
+            xn = _getch();
+            if(xn == 75 || xn == 72)      viTriChon = 0; // trai, len
+            else if(xn == 77 || xn == 80) viTriChon = 1; // phai, xuong
+            continue;
+        }
+        
+        // --- ESC = huy ---
+        if(xn == 27){
+            gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+            SetColor(15, 12);
+            gotoxy(LX + 2, GY - 1); printf("Da huy xoa!");
+            Sleep(800);
+            gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+            SetColor(15, 0);
+            return;
+        }
+        
+        // --- Enter ---
+        if(xn == 13){
+            gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+            
+            // NO: huy
+            if(viTriChon == 1){
+                SetColor(15, 12);
+                gotoxy(LX + 2, GY - 1); printf("Da huy xoa!");
+                Sleep(800);
+                gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+                SetColor(15, 0);
+                return;
+            }
+            
+            // YES: xoa
+            int viTri = TimKiemNhanVien(dsnv, nvDangChon->MANV);
+            if(viTri == -1) return;
+            
+            delete dsnv.ds[viTri];
+            for(int i = viTri; i < dsnv.soluong - 1; i++)
+                dsnv.ds[i] = dsnv.ds[i + 1];
+            dsnv.soluong--;
+            
+            if(viTriBang >= dsnv.soluong && dsnv.soluong > 0)
+                viTriBang = dsnv.soluong - 1;
+            else if(dsnv.soluong == 0)
+                viTriBang = 0;
+            
+            NHANVIEN* nvTam = NULL;
+            locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
+            infoNV(nvTam);
+            
+            SetColor(15, 10);
+            gotoxy(LX + 2, GY - 1); printf("=> XOA NHAN VIEN THANH CONG");
+            Sleep(800);
+            gotoxy(LX + 2, GY - 1); printf("%-70s", " ");
+            return;
+        }
     }
 }
 

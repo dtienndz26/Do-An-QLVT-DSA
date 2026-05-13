@@ -1,167 +1,24 @@
 11
-DCCN452
-Vo Ngoc Truc
-Anh
-Nu
-1
-HD032
-20
-4
-2025
-X
-2.49375e+006
-2
-VT1010
-15
-85000
-5
-VT0130
-10
-110000
-5
-DCCN142
-Vo Truc Mai
-Anh
-Nu
-3
-HD002
-15
-4
-2026
-X
-259200
-1
-VT1002
-2
-120000
-8
-HD009
-10
-1
-2022
-X
-31500
-1
-VT0043
-10
-3000
-5
-HD550
-20
-5
-2026
-X
-1.32e+006
-1
-VT0043
-120
-10000
-10
-DCCN540
-Pham Quoc
-Bao
-Nam
-1
-HD450
-20
-4
-2026
-X
-2.2e+006
-1
-VT0001
-20
-100000
-10
-DCCN245
-Pham Bao
-Long
-Nam
-1
-HD003
-10
-5
-2026
-X
-545000
-2
-VT1010
-1
-450000
-10
-VT2021
-5
-10000
-0
-DCCN065
-Dinh Thi Ngoc
-Mai
-Nu
-1
-HD320
-13
-4
-2026
-N
-2.695e+007
-2
-VT0218
-200
-100000
-10
-VT1005
-50
-90000
-10
-DCCN017
-Nguyen Tran Cong
-Minh
-Nam
-1
-HD4430
-10
-2
-2023
-N
-1.1e+006
-1
-VT0043
-200
-5000
-10
-DCCN348
-Nguyen Trong
-Nghia
-Nam
-0
-DCCN074
-Nguyen Thanh
-Phat
-Nam
-1
-HD001
-12
-4
-2026
-N
-550000
-1
-VT0074
-10
-50000
-10
-DCCN043
-Nguyen Truc Nhu
-Quynh
-Nu
-0
-DCCN120
-Tran Minh
-Tuan
-Nam
-0
-DCCN021
-Tran Thao
-Vy
-Nu
-0
+DCCN452 | Vo Ngoc Nhan | Anh | Nam | 0
+DCCN142 | Vo Truc Mai | Anh | Nu | 2
+  HD002 | 15/4/2026 | X | 259200 | 1
+    VT1002 | 2 | 120000 | 8
+  HD009 | 10/1/2022 | X | 31500 | 1
+    VT0043 | 10 | 3000 | 5
+DCCN540 | Pham Quoc | Bao | Nam | 0
+DCCN245 | Pham Bao | Long | Nam | 1
+  HD003 | 10/5/2026 | X | 545000 | 2
+    VT1010 | 1 | 450000 | 10
+    VT2021 | 5 | 10000 | 0
+DCCN065 | Dinh Thi Ngoc | Mai | Nu | 1
+  HD320 | 13/4/2026 | N | 2.695e+007 | 2
+    VT0218 | 200 | 100000 | 10
+    VT1005 | 50 | 90000 | 10
+DCCN017 | Nguyen Tran Cong | Minh | Nam | 0
+DCCN348 | Nguyen Trong | Nghia | Nam | 0
+DCCN074 | Nguyen Thanh | Phat | Nam | 1
+  HD001 | 12/4/2026 | N | 550000 | 1
+    VT0074 | 10 | 50000 | 10
+DCCN043 | Nguyen Truc Nhu | Quynh | Nu | 0
+DCCN120 | Tran Minh | Tuan | Nam | 0
+DCCN021 | Tran Thao | Vy | Nu | 0

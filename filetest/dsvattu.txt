@@ -1,41 +1,12 @@
-10
-VT0074
-Op Lung Marvell
-Cai
-205
-VT0043
-But Bi Thien Long
-Cai
-200
-VT0001
-Balo Di Hoc
-Cai
-30
-VT1002
-Quat Mini Tich Dien
-Cai
-100
-VT0130
-Ao Khoac Nike
-Cai
-25
-VT0094
-May Tinh Lenovo
-Cai
-105
-VT0218
-Giay Gucci
-Doi
-440
-VT1010
-Giay Da Banh
-Doi
-40
-VT1005
-Sac Du Phong Pisen
-Cai
-250
-VT2021
-Vo 200 trang
-Cai
-104
+11
+VT0074 | Op Lung Marvell | Cai | 205
+VT0043 | But Bi Thien Long | Cai | 120
+VT1002 | Quat Mini Tich Dien | Cai | 100
+VT0130 | Ao Khoac Nike | Cai | 35
+VT0094 | May Tinh Lenovo | Cai | 105
+VT0218 | Giay Gucci | Doi | 440
+VT099 | Chuot May Tinh | Cai | 900
+VT1010 | Giay Da Banh | Doi | 55
+VT1005 | Sac Du Phong Pisen | Cai | 250
+VT2021 | Vo 200 trang | Cai | 104
+VT666 | Ds | D | 66

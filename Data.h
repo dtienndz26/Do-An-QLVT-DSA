@@ -5,7 +5,7 @@
 #include <fstream>
 #include "XuLiVat_Tu.h"
 
-//GHI FILE
+// GHI FILE VATTU
 //int DemSoVatTu(PTRVATTU root){
 //    if (root == NULL) return 0;
 //    return 1 + DemSoVatTu(root->left) + DemSoVatTu(root->right);
@@ -13,10 +13,11 @@
 
 void DuyetGhiVatTu(PTRVATTU root, ofstream &f){
     if (root != NULL){
-        f << root->data.MAVT << endl;
-        f << root->data.TENVT << endl;
-        f << root->data.DVT << endl;
-        f << root->data.SLTON << endl;
+        f << root->data.MAVT << " | "
+          << root->data.TENVT << " | "
+          << root->data.DVT << " | "
+          << root->data.SLTON << endl;
+        
         DuyetGhiVatTu(root->left, f);
         DuyetGhiVatTu(root->right, f);
     }
@@ -31,7 +32,7 @@ void GhiFileVatTu(PTRVATTU root){
     }
 }
 
-
+// GHI FILE NHAN VIEN
 void GhiFileNhanVien(DS_NHANVIEN dsnv){
     ofstream f("filetest/dsnhanvien.txt", ios::out);
     if (!f.is_open()) return;
@@ -40,109 +41,182 @@ void GhiFileNhanVien(DS_NHANVIEN dsnv){
 
     for (int i = 0; i < dsnv.soluong; i++) {
         NHANVIEN* nv = dsnv.ds[i];
-        f << nv->MANV << endl;
-        f << nv->HO << endl;
-        f << nv->TEN << endl;
-        f << nv->PHAI << endl;
+        f << nv->MANV << " | "
+          << nv->HO << " | "
+          << nv->TEN << " | "
+          << nv->PHAI << " | ";
         int countHD = 0;
         for (PTRHOADON p = nv->dshd; p != NULL; p = p->next) countHD++;
 
         f << countHD << endl;
 
         for (PTRHOADON p = nv->dshd; p != NULL; p = p->next) {
-            f << p->data.SOHD << endl;
-            f << p->data.ngaylap.day << endl;
-            f << p->data.ngaylap.month << endl;
-            f << p->data.ngaylap.year << endl;
-            f << p->data.loai << endl;
-            f << p->data.trigiaHD << endl;
-            f << p->data.dscthd.soluong << endl;
+            f << "  "
+			  << p->data.SOHD << " | "
+              << p->data.ngaylap.day << "/"
+              << p->data.ngaylap.month << "/"
+              << p->data.ngaylap.year << " | "
+              << p->data.loai << " | "
+              << p->data.trigiaHD << " | "
+              << p->data.dscthd.soluong << endl;
 
             for (int j = 0; j < p->data.dscthd.soluong; j++) {
-                f << p->data.dscthd.ds[j].MAVT << endl;
-                f << p->data.dscthd.ds[j].SOLUONG << endl;
-                f << p->data.dscthd.ds[j].DONGIA << endl;
-                f << p->data.dscthd.ds[j].VAT << endl;
+                f << "    "
+				  << p->data.dscthd.ds[j].MAVT << " | "
+                  << p->data.dscthd.ds[j].SOLUONG << " | "
+                  << p->data.dscthd.ds[j].DONGIA << " | "
+                  << p->data.dscthd.ds[j].VAT << endl;
             }
         }
     }
     f.close();
 }
 
-//Doc file
-
+// DOC FILE VATTU
 void DocFileVatTu(PTRVATTU &root){
     ifstream f("filetest/dsvattu.txt", ios::in);
     if (!f.is_open()) {
-        cout << "=> Chua co du lieu Vat Tu (File dsvattu.txt khong ton tai)." << endl;
+        cout << "=> Chua co du lieu Vat Tu." << endl;
         return;
     }
-
-    int n;
-    f >> n;
-    f.ignore(); 
-
-    for (int i = 0; i < n; i++) {
+    
+    string line;
+    // Bo qua dong dau tien (so luong)
+    getline(f, line);
+    
+    while(getline(f, line)){
+        if(line.empty()) continue;
+        
+        int pos1 = line.find(" | ");
+        if(pos1 == string::npos) continue;
+        
+        int pos2 = line.find(" | ", pos1 + 3);
+        if(pos2 == string::npos) continue;
+        
+        int pos3 = line.find(" | ", pos2 + 3);
+        if(pos3 == string::npos) continue;
+        
         VATTU vt;
-        f.getline(vt.MAVT, 11);
-        f.getline(vt.TENVT, 50);
-        f.getline(vt.DVT, 20);
-        f >> vt.SLTON;
-        f.ignore(); 
-
-        ThemNodeVaoCay(root, vt); 
+        
+        string mavt  = line.substr(0, pos1);
+        string tenvt = line.substr(pos1 + 3, pos2 - pos1 - 3);
+        string dvt   = line.substr(pos2 + 3, pos3 - pos2 - 3);
+        string slton = line.substr(pos3 + 3);
+        
+        strcpy(vt.MAVT,  mavt.c_str());
+        strcpy(vt.TENVT, tenvt.c_str());
+        strcpy(vt.DVT,   dvt.c_str());
+        vt.SLTON = atoi(slton.c_str());
+        
+        ThemNodeVaoCay(root, vt);
     }
     f.close();
 }
 
-void DocFileNhanVien(DS_NHANVIEN &dsnv) {
+// DOC FILE NHAN VIEN
+string trim(string s){
+    while(!s.empty() && s.front() == ' ') s.erase(s.begin());
+    while(!s.empty() && s.back() == ' ') s.pop_back();
+    return s;
+}
+
+void DocFileNhanVien(DS_NHANVIEN &dsnv){
     ifstream f("filetest/dsnhanvien.txt", ios::in);
-    if (!f.is_open()) {
-        cout << "=> Chua co du lieu Nhan Vien (File dsnhanvien.txt khong ton tai)." << endl;
+    if (!f.is_open()){
+        cout << "=> Chua co du lieu Nhan Vien." << endl;
         return;
     }
 
+    string line;
     int soLuongFile;
-    f >> soLuongFile;
-    f.ignore(); 
 
-    dsnv.soluong = 0; 
+    // Doc so luong nhan vien
+    getline(f, line);
+    soLuongFile = atoi(line.c_str());
+    dsnv.soluong = 0;
 
-    for (int i = 0; i < soLuongFile; i++) {
-        NHANVIEN* nv = new NHANVIEN; 
-        nv->dshd = NULL; 
+    for (int i = 0; i < soLuongFile; i++){
+        NHANVIEN* nv = new NHANVIEN;
+        nv->dshd = NULL;
 
-        f.getline(nv->MANV, 11);
-        f.getline(nv->HO, 50);
-        f.getline(nv->TEN, 20);
-        f.getline(nv->PHAI, 10); 
+        // Doc dong nhan vien
+        getline(f, line);
+        if(line.empty()){ i--; continue; }
 
-        int countHD;
-        f >> countHD;
-        f.ignore(); 
+        // Tách theo " | "
+        int p1 = line.find(" | ");
+        int p2 = line.find(" | ", p1+3);
+        int p3 = line.find(" | ", p2+3);
+        int p4 = line.find(" | ", p3+3);
 
-        PTRHOADON pTail = NULL; 
-        for (int j = 0; j < countHD; j++) {
+        // trim : xoa khoang trang
+		strcpy(nv->MANV,  trim(line.substr(0, p1)).c_str());
+        strcpy(nv->HO,    trim(line.substr(p1+3, p2-p1-3)).c_str());
+        strcpy(nv->TEN,   trim(line.substr(p2+3, p3-p2-3)).c_str());
+        strcpy(nv->PHAI,  trim(line.substr(p3+3, p4-p3-3)).c_str());
+        int countHD = atoi(trim(line.substr(p4+3)).c_str());
+
+        PTRHOADON pTail = NULL;
+
+        for (int j = 0; j < countHD; j++){
             PTRHOADON p = new NodeHOADON;
-            f.getline(p->data.SOHD, 21);
-            f >> p->data.ngaylap.day;
-            f >> p->data.ngaylap.month;
-            f >> p->data.ngaylap.year;
-            f >> p->data.loai;
-            f >> p->data.trigiaHD;
-            f >> p->data.dscthd.soluong;
-            f.ignore(); 
+            p->next = NULL;
+            p->data.dscthd.soluong = 0;
 
-            for (int k = 0; k < p->data.dscthd.soluong; k++) {
-                f.getline(p->data.dscthd.ds[k].MAVT, 11);
-                f >> p->data.dscthd.ds[k].SOLUONG;
-                f >> p->data.dscthd.ds[k].DONGIA;
-                f >> p->data.dscthd.ds[k].VAT;
-                f.ignore();
+            // Doc dong hoa don ( co 2 dau cach)
+            getline(f, line);
+
+            // bo khoang trang dau
+            int start = 0;
+            while(start < line.size() && line[start] == ' ') start++;
+            line = line.substr(start);
+
+            // Tach theo " | "
+            int h1 = line.find(" | ");
+            int h2 = line.find(" | ", h1+3);
+            int h3 = line.find(" | ", h2+3);
+            int h4 = line.find(" | ", h3+3);
+
+            strcpy(p->data.SOHD, trim(line.substr(0, h1)).c_str());
+
+            // Tach ngay thang nam (dd/mm/yyyy)
+            string ngay = trim(line.substr(h1+3, h2-h1-3));
+            int s1 = ngay.find("/");
+            int s2 = ngay.find("/", s1+1);
+            p->data.ngaylap.day = atoi(ngay.substr(0, s1).c_str());
+            p->data.ngaylap.month = atoi(ngay.substr(s1+1, s2-s1-1).c_str());
+            p->data.ngaylap.year = atoi(ngay.substr(s2+1).c_str());
+
+            p->data.loai = trim(line.substr(h2+3, h3-h2-3))[0];
+            p->data.trigiaHD = atof(trim(line.substr(h3+3, h4-h3-3)).c_str());
+            int countCT = atoi(trim(line.substr(h4+3)).c_str());
+
+            // Doc tung chi tiet hoa don ( co 4 dau cach dau )
+            for (int k = 0; k < countCT; k++){
+                getline(f, line);
+
+                // Bo khoang trang dau
+                int st = 0;
+                while(st < line.size() && line[st] == ' ') st++;
+                line = line.substr(st);
+
+                int c1 = line.find(" | ");
+                int c2 = line.find(" | ", c1+3);
+                int c3 = line.find(" | ", c2+3);
+
+                strcpy(p->data.dscthd.ds[k].MAVT,
+                    trim(line.substr(0, c1)).c_str());
+                p->data.dscthd.ds[k].SOLUONG =
+                    atoi(trim(line.substr(c1+3, c2-c1-3)).c_str());
+                p->data.dscthd.ds[k].DONGIA =
+                    atof(trim(line.substr(c2+3, c3-c2-3)).c_str());
+                p->data.dscthd.ds[k].VAT =
+                    atof(trim(line.substr(c3+3)).c_str());
+                p->data.dscthd.soluong++;
             }
 
-            p->next = NULL;
-            if (nv->dshd == NULL) {
+            // THem vao danh sach hoa don
+            if (nv->dshd == NULL){
                 nv->dshd = p;
                 pTail = p;
             } else {
@@ -150,9 +224,10 @@ void DocFileNhanVien(DS_NHANVIEN &dsnv) {
                 pTail = p;
             }
         }
-        ThemNhanVien(dsnv, nv); 
+        ThemNhanVien(dsnv, nv);
     }
     f.close();
 }
 
 #endif
+
