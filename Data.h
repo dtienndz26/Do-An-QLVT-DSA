@@ -6,10 +6,10 @@
 #include "XuLiVat_Tu.h"
 
 //GHI FILE
-int DemSoVatTu(PTRVATTU root){
-    if (root == NULL) return 0;
-    return 1 + DemSoVatTu(root->left) + DemSoVatTu(root->right);
-}
+//int DemSoVatTu(PTRVATTU root){
+//    if (root == NULL) return 0;
+//    return 1 + DemSoVatTu(root->left) + DemSoVatTu(root->right);
+//}
 
 void DuyetGhiVatTu(PTRVATTU root, ofstream &f){
     if (root != NULL){

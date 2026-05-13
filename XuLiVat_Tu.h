@@ -16,6 +16,11 @@ bool KiemTraRong(PTRVATTU root) {
     return root == NULL;
 }
 
+int DemSoVatTu(PTRVATTU root){
+    if (root == NULL) return 0;
+    return 1 + DemSoVatTu(root->left) + DemSoVatTu(root->right);
+}
+
 PTRVATTU TaoNodeVatTu(VATTU vt) {
     PTRVATTU p = new NodeVATTU;
     p->data = vt;
@@ -148,8 +153,8 @@ void XuatDanhSachVatTu(PTRVATTU root){
         return;
     }
     
-    PTRVATTU mangPhu[1000]; 
     int soLuong = 0;
+	PTRVATTU* mangPhu = new PTRVATTU[DemSoVatTu(root)];
     
     ChuyenCaySangMang(root, mangPhu, soLuong);
     SapXepMangTheoTen(mangPhu, soLuong);
@@ -163,6 +168,7 @@ void XuatDanhSachVatTu(PTRVATTU root){
              << setw(15) << mangPhu[i]->data.DVT 
              << setw(15) << mangPhu[i]->data.SLTON << endl;
     }
+    delete[] mangPhu;
 }
 
 void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n){
@@ -176,8 +182,8 @@ void DoCayVaoMang(PTRVATTU root, VATTU* arr[], int &n){
 VATTU* ChonVatTuDong(PTRVATTU root) {
     if (root == NULL) return NULL;
 
-    VATTU* arrVT[1000]; 
     int n = 0;
+	VATTU** arrVT = new VATTU*[DemSoVatTu(root)];
     DoCayVaoMang(root, arrVT, n);
 
     int chon = 0;
@@ -211,11 +217,14 @@ VATTU* ChonVatTuDong(PTRVATTU root) {
                 if (chon < n - 1) chon++;
                 else chon = 0; 
             }
-        } else if (key == 13) { // ENTER
-            return arrVT[chon]; 
-        } else if (key == 27) { // ESC
-            return NULL; 
-        }
+        }else if (key == 13){ // ENTER
+    		VATTU* ketQua = arrVT[chon];
+    		delete[] arrVT;
+    		return ketQua; 
+		}else if (key == 27){ // ESC
+    		delete[] arrVT;
+    		return NULL; 
+		}
     }
 }
 // Hieu chinh vattu

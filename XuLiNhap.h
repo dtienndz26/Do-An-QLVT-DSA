@@ -4,12 +4,29 @@
 #include <conio.h>
 #include <string.h>
 #include <sstream>
+#include <windows.h>
 using namespace std;
 
 const int ENTER = 13;
 const int BACKSPACE = 8;
 const int SPACE = 32;
 
+
+extern HANDLE hCon; 
+
+void showCursor(){
+    CONSOLE_CURSOR_INFO ci;
+    ci.dwSize = 40;
+    ci.bVisible = TRUE;
+    SetConsoleCursorInfo(hCon, &ci);
+}
+
+void hideCursor(){
+    CONSOLE_CURSOR_INFO ci;
+    ci.dwSize = 1;
+    ci.bVisible = FALSE;
+    SetConsoleCursorInfo(hCon, &ci);
+}
 
 template <typename T>
 string to_string(T n) {
@@ -49,63 +66,67 @@ int NhapSoNguyen() {
                 break;
             }
         }
+        else if(ch == 27){ 
+            return -1; 
+        }
     }
     return (int)n;
 }
 
 void NhapChuoi(char* C, int doDaiMax){
+	showCursor();
     int i = (int)strlen(C); 
-    if(i > 0) 
-        cout << C; 
+    if(i > 0) cout << C; 
+
     char ch;
-    while(true){
+    while(true) {
         ch = _getch(); 
-        if(ch == 0 || ch == -32 || (unsigned char)ch == 224) {
-            _getch(); 
+        if(ch == 0 || ch == -32 || (unsigned char)ch == 224){
+            _getch();
             continue; 
         }
-
+        if(ch == 27){ 
+            C[0] = '\0';
+            return; 
+        }
         if(((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')) && i < doDaiMax){
-            if(i == 0 || C[i - 1] == SPACE){
-                if (ch >= 'a' && ch <= 'z') {
-                    ch = ch - 32; 
-                }
-            } 
-            else{
-                if(ch >= 'A' && ch <= 'Z'){
-                    ch = ch + 32; 
-                }
+            if(i == 0 || C[i - 1] == ' '){
+                if (ch >= 'a' && ch <= 'z') ch -= 32; 
+            } else {
+                if (ch >= 'A' && ch <= 'Z') ch += 32; 
             }
             cout << ch;
-            C[i] = ch;
-            i++;
-        }
-        else if(ch == SPACE && i < doDaiMax){
-            if(i != 0 && C[i - 1] != SPACE){
-                cout << ch;
-                C[i] = ch;
-                i++;
-            }
-        }
-        else if(ch == BACKSPACE && i > 0){
-            cout << "\b \b"; 
-            i--;            
+            C[i++] = ch;
             C[i] = '\0';
         }
-        else if(ch == ENTER){
-            while(i > 0 && C[i - 1] == SPACE){
+        else if(ch == ' ' && i < doDaiMax){
+            if(i != 0 && C[i - 1] != ' '){
+                cout << ch;
+                C[i++] = ch;
+                C[i] = '\0'; 
+            }
+        }
+        else if(ch == 8 && i > 0){
+            cout << "\b \b"; 
+            i--;            
+            C[i] = '\0'; 
+        }
+        else if(ch == 13){
+            while(i > 0 && C[i - 1] == ' '){
                 i--;
                 cout << "\b \b";
             }
-            if(i > 0){ 
+            if(i > 0) { 
                 C[i] = '\0'; 
                 break;
             }
         }
     }
+    hideCursor();
 }
 
 void NhapMa(char* C, int doDaiMax){
+	showCursor();
     int i = (int)strlen(C); 
     if (i > 0) cout << C;
     char ch;
@@ -140,7 +161,12 @@ void NhapMa(char* C, int doDaiMax){
             break;
             
         }
+        else if(ch == 27){ // ESC
+    		C[0] = '\0';
+    		return;
+		}
     }
+    hideCursor();
 }
 
 char NhapLoaiHoaDon() {
@@ -184,3 +210,32 @@ char Confirm(){
         }
 	}
 }
+
+float NhapSoThuc() {
+    string s = "";
+    bool coDau = false;
+    char ch;
+    while (true) {
+        ch = _getch();
+        if (ch >= '0' && ch <= '9') {
+            cout << ch;
+            s += ch;
+        }
+        else if (ch == '.' && !coDau) {
+            cout << ch;
+            s += ch;
+            coDau = true;
+        }
+        else if (ch == BACKSPACE && !s.empty()) {
+            if (s.back() == '.') coDau = false;
+            cout << "\b \b";
+            s.pop_back();
+        }
+        else if (ch == ENTER && !s.empty()) {
+            break;
+        }
+    }
+    return stof(s);
+}
+
+
