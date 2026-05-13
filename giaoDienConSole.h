@@ -157,7 +157,7 @@ void veLayOutVT(){
     veFormSua();
     SetColor(15, 0);
     gotoxy(1, GY); 
-    cout << "F2: THEM | F3: SUA | DEL: XOA | ESC: THOAT | I: IN DS THEO TEN | MUI TEN: DI CHUYEN";
+    cout <<"F2: THEM | F3: SUA | DEL: XOA | F4: IN DS | ESC: THOAT | MUI TEN: DI CHUYEN";
 }
 
 void veDongVatTu(int row, VATTU &vt, bool highlight, int stt){
@@ -376,6 +376,166 @@ void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATT
     gotoxy(SX + 2, SY + 11); printf("%-25s", " ");
 }
 
+// ==================== TAB IN DANH SACH VAT TU ====================
+void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
+    const int TX2 = 0, TY2 = 0, TW2 = 118, TH2 = 27;
+    const int DATA_Y = TY2 + 5;
+    const int PAGE2  = 18;
+    
+    int trang = 0;
+    int tongTrang = (n == 0) ? 1 : (n + PAGE2 - 1) / PAGE2;
+    char canhBao[60] = "";
+
+    while (true) {
+    // ===== CH? V? L?I KHI C?N =====
+    system("cls");
+    drawBox(TX2, TY2, TW2, TH2);
+
+    SetColor(15, 12);
+    int tieuDeX = TX2 + (TW2 - 30) / 2;
+    gotoxy(tieuDeX, TY2 + 1);
+    cout << "[ DANH SACH VAT TU TON KHO ]";
+
+    SetColor(15, 8);
+    gotoxy(TX2 + 2, TY2 + 2);
+    printf("Tong: %d vat tu", n);
+
+    char strTrang[30];
+    sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
+    gotoxy(TX2 + TW2 - (int)strlen(strTrang), TY2 + 2);
+    cout << strTrang;
+
+    SetColor(15, 12);
+    gotoxy(TX2 + 1, TY2 + 3);
+    printf(" %-4s %c %-12s %c %-45s %c %-10s %c %-8s",
+           "STT",       (char)179,
+           "MA VAT TU", (char)179,
+           "TEN VAT TU",(char)179,
+           "DVT",       (char)179,
+           "SL TON");
+
+    gotoxy(TX2, TY2 + 4);
+    cout << (char)195;
+    for (int i = 0; i < TW2; i++) cout << (char)196;
+    cout << (char)180;
+
+    int batDau = trang * PAGE2;
+    int ketThuc = batDau + PAGE2;
+    if (ketThuc > n) ketThuc = n;
+
+    for (int i = batDau; i < ketThuc; i++) {
+        int row = i - batDau;
+        SetColor(15, 9);
+        gotoxy(TX2 + 1, DATA_Y + row);
+        printf(" %-4d %c %-12s %c %-45s %c %-10s %c %-8d",
+               i + 1,                   (char)179,
+               mangPhu[i]->data.MAVT,   (char)179,
+               mangPhu[i]->data.TENVT,  (char)179,
+               mangPhu[i]->data.DVT,    (char)179,
+               mangPhu[i]->data.SLTON);
+    }
+
+    SetColor(15, 9);
+    for (int i = ketThuc - batDau; i < PAGE2; i++) {
+        gotoxy(TX2 + 1, DATA_Y + i);
+        printf("%-118s", " ");
+    }
+
+    SetColor(15, 12);
+    gotoxy(TX2, TY2 + TH2 - 1);
+    cout << (char)195;
+    for (int i = 0; i < TW2; i++) cout << (char)196;
+    cout << (char)180;
+
+    int tongSL = 0;
+    for (int i = batDau; i < ketThuc; i++)
+        tongSL += mangPhu[i]->data.SLTON;
+
+    SetColor(15, 8);
+    gotoxy(TX2 + 2, TY2 + TH2);
+    printf("Tong SL ton (trang nay): %d", tongSL);
+
+    // Xoa vung canh bao
+    gotoxy(TX2 + 45, TY2 + TH2);
+    printf("%-50s", " ");
+
+    SetColor(9, 15);
+    gotoxy(0, GY);
+    printf("%-140s", " ");
+    gotoxy(1, GY);
+    cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
+    SetColor(15, 9);
+
+    // ===== V?NG L?P Ð?C PHÍM - KHÔNG V? L?I =====
+    while (true) {
+        hideCursor();
+        char nut = _getch();
+
+        if (nut == 27) return; // ESC thoat
+
+        if (nut == 224 || nut == -32 || nut == 0) {
+            nut = _getch();
+            if (nut == 75) { // mui ten TRAI
+                if (trang > 0) {
+                    trang--;
+                    break; // thoat vong doc phim -> ve lai trang moi
+                } else {
+                    // CHI IN CANH BAO TAI CHO, KHONG VE LAI
+				SetColor(15, 12);
+				char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
+				int tbX = (140 - (int)strlen(tb)) / 2;
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%s", tb);
+				Sleep(1500);
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%-50s", " ");
+                }
+            } else if (nut == 77) { // mui ten PHAI
+                if (trang < tongTrang - 1) {
+                    trang++;
+                    break; // thoat vong doc phim -> ve lai trang moi
+                } else {
+                    // CHI IN CANH BAO TAI CHO, KHONG VE LAI
+				SetColor(15, 12);
+				char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
+				int tbX = (140 - (int)strlen(tb)) / 2;
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%s", tb);
+				Sleep(1500);
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%-50s", " ");
+                }
+            }
+        } else if (nut == ',') {
+            if (trang > 0) { trang--; break; }
+            else {
+				SetColor(15, 12);
+				char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
+				int tbX = (140 - (int)strlen(tb)) / 2;
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%s", tb);
+				Sleep(1500);
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%-50s", " ");
+            }
+        } else if (nut == '.') {
+            if (trang < tongTrang - 1) { trang++; break; }
+            else {
+				SetColor(15, 12);
+				char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
+				int tbX = (140 - (int)strlen(tb)) / 2;
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%s", tb);
+				Sleep(1500);
+				gotoxy(tbX, TY2 + TH2- 1);
+				printf("%-50s", " ");	
+            }
+        }
+        // phim khac: tiep tuc doc, khong lam gi
+    }
+
+}
+}
 
 void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
     int n = 0;
@@ -405,14 +565,18 @@ void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
             else if(nut == 60){ //F2-THEM
 				XuLyThemVT(root, mangPhu, n, searchStr, viTriBang);
     		}
-            else if(nut == 61){ 
+            else if(nut == 61){ //F3 -Sua 
 				XuLySuaVT(mangPhu, n, searchStr, viTriBang, vtDangChon);
 			}
-            else if(nut == 83){ 
+            else if(nut == 83){ //DEl- xoa
 				if(vtDangChon != NULL){
         			XuLyXoaVT(root, dsnv, vtDangChon, mangPhu, n, searchStr, viTriBang);
 				}
 			}
+			else if(nut == 62){ // F4 - IN  <-- THEM DONG NAY
+        		GiaoDienInDSVatTu(mangPhu, n);
+        		veLayOutVT();   // ve lai layout chinh sau khi thoat tab in
+    		}
 		}
         else if(nut == 27){
         	if(mangPhu != NULL)
@@ -426,6 +590,7 @@ void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
                 viTriBang = 0; 
             }
         }
+
         else if(nut >= 32 && nut <= 126){
             int len = strlen(searchStr);
             if(len < 35){ 
