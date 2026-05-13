@@ -847,10 +847,10 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 					SetColor(15, 12);
 					char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
 					int tbX = (140 - (int)strlen(tb)) / 2;
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%s", tb);
 					Sleep(1500);
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%-50s", " ");
 	                }
 	            } else if (nut == 77) { // mui ten PHAI
@@ -862,10 +862,10 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 					SetColor(15, 12);
 					char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
 					int tbX = (140 - (int)strlen(tb)) / 2;
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%s", tb);
 					Sleep(1500);
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%-50s", " ");
 	                }
 	            }
@@ -875,10 +875,10 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 					SetColor(15, 12);
 					char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
 					int tbX = (140 - (int)strlen(tb)) / 2;
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%s", tb);
 					Sleep(1500);
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%-50s", " ");
 	            }
 	        } else if (nut == '.') {
@@ -887,10 +887,10 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 					SetColor(15, 12);
 					char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
 					int tbX = (140 - (int)strlen(tb)) / 2;
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%s", tb);
 					Sleep(1500);
-					gotoxy(tbX, TY2 + TH2);
+					gotoxy(tbX, TY2 + TH2-1);
 					printf("%-50s", " ");	
 	            }
 	        }
@@ -1192,7 +1192,7 @@ void veLayOutNV(){
     veFormSuaNV();
     SetColor(15, 0);
     gotoxy(1, GY); 
-    cout << "F2: THEM | F3: SUA | DEL: XOA | ESC: THOAT | ENTER: CHON NV LAP HOA DON | PgUp/PgDn: DI CHUYEN";
+cout << "F2: THEM | F3: SUA | DEL: XOA | F4: IN DS | ESC: THOAT | ENTER: CHON NV LAP HOA DON";
 }
 void veDongNhanVien(int row, NHANVIEN* nv, bool highlight, int stt){
     if(highlight) SetColor(15, 11);
@@ -1784,6 +1784,147 @@ void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &vi
     }
 }
 
+void GiaoDienInDSNhanVien(DS_NHANVIEN &dsnv) {
+    const int TX2 = 0, TY2 = 0, TW2 = 118, TH2 = 27;
+    const int DATA_Y = TY2 + 5;
+    const int PAGE2  = 18;
+    
+    int trang = 0;
+    int tongTrang = (dsnv.soluong == 0) ? 1 : (dsnv.soluong + PAGE2 - 1) / PAGE2;
+
+    while (true) {
+        system("cls");
+        drawBox(TX2, TY2, TW2, TH2);
+
+        SetColor(15, 12);
+        int tieuDeX = TX2 + (TW2 - 30) / 2;
+        gotoxy(tieuDeX, TY2 + 1);
+        cout << "[ DANH SACH NHAN VIEN ]";
+
+        SetColor(15, 8);
+        gotoxy(TX2 + 2, TY2 + 2);
+        printf("Tong: %d nhan vien", dsnv.soluong);
+
+        char strTrang[30];
+        sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
+        gotoxy(TX2 + TW2 - (int)strlen(strTrang), TY2 + 2);
+        cout << strTrang;
+
+        SetColor(15, 12);
+        gotoxy(TX2 + 1, TY2 + 3);
+        printf(" %-4s %c %-12s %c %-35s %c %-18s %c %-5s",
+               "STT",      (char)179,
+               "MA NV",    (char)179,
+               "HO",       (char)179,
+               "TEN NV",   (char)179,
+               "PHAI");
+
+        gotoxy(TX2, TY2 + 4);
+        cout << (char)195;
+        for (int i = 0; i < TW2; i++) cout << (char)196;
+        cout << (char)180;
+
+        int batDau = trang * PAGE2;
+        int ketThuc = batDau + PAGE2;
+        if (ketThuc > dsnv.soluong) ketThuc = dsnv.soluong;
+
+        for (int i = batDau; i < ketThuc; i++) {
+            int row = i - batDau;
+            SetColor(15, 9);
+            gotoxy(TX2 + 1, DATA_Y + row);
+            printf(" %-4d %c %-12s %c %-35s %c %-18s %c %-5s",
+                   i + 1,                  (char)179,
+                   dsnv.ds[i]->MANV,       (char)179,
+                   dsnv.ds[i]->HO,         (char)179,
+                   dsnv.ds[i]->TEN,        (char)179,
+                   dsnv.ds[i]->PHAI);
+        }
+
+        SetColor(15, 9);
+        for (int i = ketThuc - batDau; i < PAGE2; i++) {
+            gotoxy(TX2 + 1, DATA_Y + i);
+            printf("%-118s", " ");
+        }
+
+        SetColor(15, 12);
+        gotoxy(TX2, TY2 + TH2 - 1);
+        cout << (char)195;
+        for (int i = 0; i < TW2; i++) cout << (char)196;
+        cout << (char)180;
+
+        SetColor(9, 15);
+        gotoxy(0, GY);
+        printf("%-140s", " ");
+        gotoxy(1, GY);
+        cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
+        SetColor(15, 9);
+
+        while (true) {
+            hideCursor();
+            char nut = _getch();
+
+            if (nut == 27) return; // ESC thoat
+
+            if (nut == 224 || nut == -32 || nut == 0) {
+                nut = _getch();
+                if (nut == 75) { // mui ten TRAI
+                    if (trang > 0) {
+                        trang--;
+                        break;
+                    } else {
+                        SetColor(15, 12);
+                        char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
+                        int tbX = (140 - (int)strlen(tb)) / 2;
+                        gotoxy(tbX, TY2 + TH2 - 1);
+                        printf("%s", tb);
+                        Sleep(1500);
+                        gotoxy(tbX, TY2 + TH2 - 1);
+                        printf("%-50s", " ");
+                    }
+                } else if (nut == 77) { // mui ten PHAI
+                    if (trang < tongTrang - 1) {
+                        trang++;
+                        break;
+                    } else {
+                        SetColor(15, 12);
+                        char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
+                        int tbX = (140 - (int)strlen(tb)) / 2;
+                        gotoxy(tbX, TY2 + TH2 - 1);
+                        printf("%s", tb);
+                        Sleep(1500);
+                        gotoxy(tbX, TY2 + TH2 - 1);
+                        printf("%-50s", " ");
+                    }
+                }
+            } else if (nut == ',') {
+                if (trang > 0) { trang--; break; }
+                else {
+                    SetColor(15, 12);
+                    char tb[] = "  Da o trang DAU, khong the tiep tuc!  ";
+                    int tbX = (140 - (int)strlen(tb)) / 2;
+                    gotoxy(tbX, TY2 + TH2 - 1);
+                    printf("%s", tb);
+                    Sleep(1500);
+                    gotoxy(tbX, TY2 + TH2 - 1);
+                    printf("%-50s", " ");
+                }
+            } else if (nut == '.') {
+                if (trang < tongTrang - 1) { trang++; break; }
+                else {
+                    SetColor(15, 12);
+                    char tb[] = "  Da o trang CUOI, khong the tiep tuc!  ";
+                    int tbX = (140 - (int)strlen(tb)) / 2;
+                    gotoxy(tbX, TY2 + TH2 - 1);
+                    printf("%s", tb);
+                    Sleep(1500);
+                    gotoxy(tbX, TY2 + TH2 - 1);
+                    printf("%-50s", " ");
+                }
+            }
+        }
+    }
+}
+
 void GiaoDienNV(DS_NHANVIEN &dsnv){
     veLayOutNV();
     
@@ -1816,6 +1957,10 @@ void GiaoDienNV(DS_NHANVIEN &dsnv){
                 if(nvDangChon != NULL)
                     XuLyXoaNV(dsnv, nvDangChon, searchStr, viTriBang);
             }
+            else if(nut == 62){ // F4 - IN DS
+    			GiaoDienInDSNhanVien(dsnv);
+    				veLayOutNV(); // ve lai layout chinh sau khi thoat
+			}
         }
         else if(nut == 27) return; // ESC 
         else if(nut == 8){

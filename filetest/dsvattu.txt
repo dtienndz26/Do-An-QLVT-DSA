@@ -1,4 +1,4 @@
-11
+10
 VT0074 | Op Lung Marvell | Cai | 205
 VT0043 | But Bi Thien Long | Cai | 120
 VT1002 | Quat Mini Tich Dien | Cai | 100
@@ -9,4 +9,3 @@ VT099 | Chuot May Tinh | Cai | 900
 VT1010 | Giay Da Banh | Doi | 55
 VT1005 | Sac Du Phong Pisen | Cai | 250
 VT2021 | Vo 200 trang | Cai | 104
-VT666 | Ds | D | 66
