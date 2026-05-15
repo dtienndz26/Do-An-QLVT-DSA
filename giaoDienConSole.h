@@ -82,34 +82,35 @@ void veTitle(int x, int y, int w, const char* title){
 }
 
 
-int MenuChinh_UI() {
-    int chon = 0;
-    system("cls"); 
-    drawBox(MX, MY, MW, MH);
-    veTitle(MX, MY, MW, "HE THONG QUAN LY VAT TU");
 
-    while(true){
-        for(int i = 0; i < MENU_COUNT; i++){
-            gotoxy(MX + 18, MY + 8 + i * 2);
-            
-            if(i == chon){
-                SetColor(15, 12);
-                cout << " > " << MENU_ITEMS[i] << "     "; 
-            } else {
-                SetColor(15, 9); 
-                cout << "   " << MENU_ITEMS[i] << "     ";
-            }
-        }
-        char nut = _getch();
-        if (nut == 224 || nut == 0 || nut == -32){
-            nut = _getch();
-            if (nut == 72) chon = (chon > 0) ? chon - 1 : MENU_COUNT - 1; //LEN
-            if (nut == 80) chon = (chon < MENU_COUNT - 1) ? chon + 1 : 0; //xuong
-        }else if(nut == 13){ // ENTER
-            return chon;
-        }
-    }
-}
+//int MenuChinh_UI() {
+//    int chon = 0;
+//    system("cls"); 
+//    drawBox(MX, MY, MW, MH);
+//    veTitle(MX, MY, MW, "HE THONG QUAN LY VAT TU");
+//
+//    while(true){
+//        for(int i = 0; i < MENU_COUNT; i++){
+//            gotoxy(MX + 18, MY + 8 + i * 2);
+//            
+//            if(i == chon){
+//                SetColor(15, 12);
+//                cout << " > " << MENU_ITEMS[i] << "     "; 
+//            } else {
+//                SetColor(15, 9); 
+//                cout << "   " << MENU_ITEMS[i] << "     ";
+//            }
+//        }
+//        char nut = _getch();
+//        if (nut == 224 || nut == 0 || nut == -32){
+//            nut = _getch();
+//            if (nut == 72) chon = (chon > 0) ? chon - 1 : MENU_COUNT - 1; //LEN
+//            if (nut == 80) chon = (chon < MENU_COUNT - 1) ? chon + 1 : 0; //xuong
+//        }else if(nut == 13){ // ENTER
+//            return chon;
+//        }
+//    }
+//}
 void veFormSua(){
 	SetColor(15, 9);
     gotoxy(SX+2, SY+3);  
