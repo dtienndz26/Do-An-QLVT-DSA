@@ -4,9 +4,10 @@
 #include "XuLiHoa_Don.h"
 #include "Data.h"
 #include "giaoDienConSole.h"
-//123
+#include "MenuChinh_UI_moi.h"
+//123212
 int main(){
-    system("mode con cols=140 lines=35");
+    system("mode con cols=140  lines=35");
     system("color F9");
     SetConsoleOutputCP(437); 
     hideCursor();
@@ -20,14 +21,13 @@ int main(){
     DocFileNhanVien(dsnv);
 
     while(true){
-        int chon = MenuChinh_UI();
-
+		int chon = MenuChinh_UI(dsnv, dsvt);	
         switch(chon){
             case 0: // VAT TU
             	GiaoDienVatTu(dsvt, dsnv);
                 break;
             case 1: 
-                GiaoDienNV(dsnv); 
+                GiaoDienNV(dsnv, dsvt); 
                 break;
             case 2:
 //            	GiaoDienTK();
@@ -41,7 +41,7 @@ int main(){
                 GhiFileVatTu(dsvt);
                 GhiFileNhanVien(dsnv);
                 
-                return 0; // Thoát chuong trình
+                return 0; 
         }
     }
     return 0;

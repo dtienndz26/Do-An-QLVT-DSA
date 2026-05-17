@@ -12,32 +12,32 @@
 #include <string>
 
 
-bool LaNamNhuan(int nam){
-    return (nam % 400 == 0) || (nam % 4 == 0 && nam % 100 != 0);
-}
-
-int SoNgayTrongThang(int thang, int nam){
-    switch(thang){
-        case 1: case 3: case 5: case 7: case 8: case 10: case 12:
-            return 31;
-        case 4: case 6: case 9: case 11:
-            return 30;
-        case 2:
-            return LaNamNhuan(nam) ? 29 : 28;
-        default:
-            return 0;
-    }
-}
-
-bool KiemTraNgay(int day, int month, int year){
-	if(year < 0 || year > 2026) return false;
-	if(month < 1 || month > 12) return false;
-	
-	int maxDay = SoNgayTrongThang(month, year);
-	if(day < 1 || day > maxDay) return false;
-	
-	return true;
-}
+//bool LaNamNhuan(int nam){
+//    return (nam % 400 == 0) || (nam % 4 == 0 && nam % 100 != 0);
+//}
+//
+//int SoNgayTrongThang(int thang, int nam){
+//    switch(thang){
+//        case 1: case 3: case 5: case 7: case 8: case 10: case 12:
+//            return 31;
+//        case 4: case 6: case 9: case 11:
+//            return 30;
+//        case 2:
+//            return LaNamNhuan(nam) ? 29 : 28;
+//        default:
+//            return 0;
+//    }
+//}
+//
+//bool KiemTraNgay(int day, int month, int year){
+//	if(year < 0 || year > 2026) return false;
+//	if(month < 1 || month > 12) return false;
+//	
+//	int maxDay = SoNgayTrongThang(month, year);
+//	if(day < 1 || day > maxDay) return false;
+//	
+//	return true;
+//}
 
 
 bool KiemTraTrungHD(DS_NHANVIEN dsnv, char sohd[]){
