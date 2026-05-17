@@ -55,7 +55,7 @@ void FormatSoCoPhay(long long so, char* out) {
     int dem    = len % 3;
     if (dem == 0) dem = 3;
     for (int i = 0; i < len; i++) {
-        if (i == dem && i > 0) { out[outIdx++] = ','; dem += 3; }
+        if (i == dem && i > 0) { out[outIdx++] = '.'; dem += 3; }
         out[outIdx++] = tmp[i];
     }
     out[outIdx] = '\0';
@@ -102,7 +102,7 @@ void LayHoaDonGanNhat(DS_NHANVIEN &dsnv, HoaDonGanNhat result[], int &soLuong) {
             if (doiCho) { HoaDonGanNhat tmp = tam[i]; tam[i] = tam[j]; tam[j] = tmp; }
         }
     }
-    soLuong = (nTam > 3) ? 3 : nTam;
+    soLuong = (nTam > 5) ? 5 : nTam;
     for (int i = 0; i < soLuong; i++) result[i] = tam[i];
 }
 
@@ -205,9 +205,9 @@ void VeDashboard(DS_NHANVIEN &dsnv, PTRVATTU root, int soVatTu) {
     // --- [S?A CHI TI?T] Ph?n 3 hóa ðõn ð? hi?n FULL NAME ---
     const int HD_Y = DY + 12;
     SetColor(15, 0);
-    gotoxy(DX + 25, HD_Y+1); cout << " *** 3 HOA DON MOI NHAT ***";
+    gotoxy(DX + 25, HD_Y+1); cout << " *** 5 HOA DON MOI NHAT ***";
 
-    HoaDonGanNhat gn[3];
+    HoaDonGanNhat gn[5];
     int soGN = 0;
     LayHoaDonGanNhat(dsnv, gn, soGN);
 
@@ -223,10 +223,10 @@ void VeDashboard(DS_NHANVIEN &dsnv, PTRVATTU root, int soVatTu) {
         SetColor(15, 0);
         // T?i ýu l?i các c?t X ð? dành ch? cho Tên
         gotoxy(DX + 6, ry + 1);  printf("%-8.8s", gn[i].SOHD);   // S? HD
-        gotoxy(DX + 15, ry + 1); printf("%02d/%02d", gn[i].ngaylap.day, gn[i].ngaylap.month); // Ngày
+        gotoxy(DX + 15, ry + 1); printf("%02d/%02d/%04d", gn[i].ngaylap.day, gn[i].ngaylap.month, gn[i].ngaylap.year); // Ngày
         
         // C?T TÊN: Tãng t? 15 lên 25 k? t?, lùi t?a ð? X v? 22
-        gotoxy(DX + 22, ry + 1); 
+        gotoxy(DX + 28, ry + 1); 
         printf("%-25.25s", gn[i].hoTenNV); 
         
         // C?T TR? GIÁ: Cãn l? ph?i linh ho?t theo ROW_W

@@ -1049,6 +1049,7 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
     int subCount = 0; // so chu so da nhap trong subField hien tai
 
     bool soHDTrung = false;
+    bool canhBaoNgay = false;
 
     // --- Pad so 0 vao truoc neu subField ngay/thang chi co 1 chu so ---
     auto PadSubField = [&](){
@@ -1100,12 +1101,31 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
         gotoxy(TX + 11, TY + 9); printf("  [ XAC NHAN ]  ");
         SetColor(15, 0);
 
-        // Neu dang trung thi lien tuc hien canh bao
-        if(soHDTrung){
-            SetColor(15, 12);
-            gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: So HD da ton tai!");
-            SetColor(15, 0);
-        }
+        // Neu ma trung, ngay sai thi lien tuc hien canh bao
+		if(soHDTrung && canhBaoNgay){
+		    // C? 2 cùng sai ? hi?n song song
+		    SetColor(15, 12);
+		    gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: So HD da ton tai!");
+		    gotoxy(TX + 2, TY + 12); printf("%-30s", "Loi: Ngay khong hop le!");
+		    SetColor(15, 0);
+		}
+		else if(soHDTrung){
+		    SetColor(15, 12);
+		    gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: So HD da ton tai!");
+		    SetColor(15, 0);
+		    gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
+		}
+		else if(canhBaoNgay){
+		    SetColor(15, 12);
+		    gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: Ngay khong hop le!");
+		    SetColor(15, 0);
+		    gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
+		}
+		else {
+		    // Không có l?i ? xóa c? 2 hàng
+		    gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+		    gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
+		}
 
         // --- Cursor ---
         if(field == 0){
@@ -1174,6 +1194,7 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
         // --- ESC ---
         if(nut == 27){
             SetColor(15, 0);
+            gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
             gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
             hideCursor();
             return false;
@@ -1209,6 +1230,7 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
                             :                   6 + subCount;
                     bufNgay[idx] = '_';
                 }
+                canhBaoNgay = !KiemTraNgay(ngay, thang, nam);
             }
             continue;
         }
@@ -1260,17 +1282,16 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
                     // Giu nguyen bufNgay, quay ve field ngay
                     field = 1; subField = 0; subCount = 0;
                     SetColor(15, 12);
-                    gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: Ngay khong hop le!");
-                    Sleep(1500);
-                    SetColor(15, 0);
-                    gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+                    canhBaoNgay = true;
                     continue;
                 }
+                
                 // Tat ca hop le
                 ngaylap = {ngay, thang, nam};
                 loai = dsLoai[loaiIdx];
                 SetColor(15, 0);
                 gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+                gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
                 gotoxy(TX + 11, TY + 9); printf("  [ XAC NHAN ]  ");
                 hideCursor();
                 return true;
@@ -1297,6 +1318,7 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
 
         // --- Ky tu: field ngayLap ---
         if(field == 1 && nut >= '0' && nut <= '9'){
+        	canhBaoNgay = false;
 		    if(subField == 0){
 		        // Lan dau gõ vao subField nay: xoa trang 2 vi tri
 		        if(subCount == 0){
@@ -1334,6 +1356,7 @@ bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
 		                    + (bufNgay[8]-'0')*10   + (bufNgay[9]-'0');
 		        }
 		    }
+		    canhBaoNgay = !KiemTraNgay(ngay, thang, nam);
 		    continue;
 		}
     }

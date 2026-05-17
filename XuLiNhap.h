@@ -3,6 +3,7 @@
 #include <iostream>
 #include <conio.h>
 #include <string.h>
+#include <cstdlib>
 #include <ctime>
 #include <sstream>
 #include <windows.h>
