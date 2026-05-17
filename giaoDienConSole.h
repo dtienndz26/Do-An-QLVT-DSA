@@ -997,7 +997,7 @@ void veLayOutLapHD(){
     gotoxy(LX + 42, LY + 5); printf("NHAN VIEN: %-20s", "");
     
     gotoxy(LX + 1, LY + 7);
-    printf(" %-4s%c %-10s%c %-20s%c %-4s%c %-9s%c %-4s%c %-12s",
+    printf(" %-4s%c %-10s%c %-20s%c %-4s%c %-9s%c %-4s%c %-15s",
            "STT",(char)179,"MA VT",(char)179,
            "TEN VAT TU",(char)179,"SL",(char)179,
            "DON GIA",(char)179,"VAT",(char)179,"TRI GIA");
@@ -1030,63 +1030,313 @@ void capNhatHeaderHD(char* sohd, date ngaylap, char loai, NHANVIEN* nv) {
 
 bool NhapFormTTHD(DS_NHANVIEN &dsnv, char* sohd, date &ngaylap, char &loai) {
     sohd[0] = '\0';
-    loai = '\0';
-//so hd
-    while(true) {
-        SetColor(15, 0);
-        gotoxy(TX + 13, TY + 3); printf("%-20s", " ");
-        gotoxy(TX + 13, TY + 3);
-        NhapMa(sohd, 20);
-        if(strlen(sohd) == 0) 
-			return false; 
-        if(KiemTraTrungHD(dsnv, sohd)) {
-            SetColor(15, 12);
-            gotoxy(TX + 2, TY + 12); printf("%-28s", "Loi: So HD da ton tai!");
-            Sleep(1200);
-            gotoxy(TX + 2, TY + 12); printf("%-28s", " ");
-            sohd[0] = '\0';
-            continue;
+    loai = 'N';
+
+    int ngay, thang, nam;
+    layNgayHienTai(ngay, thang, nam);
+    ngaylap = {ngay, thang, nam};
+
+    const char dsLoai[] = {'N', 'X'};
+    const char* tenLoai[] = {"Nhap", "Xuat"};
+    int loaiIdx = 0;
+
+    // field: 0=soHD, 1=ngayLap, 2=loai, 3=nut XAC NHAN
+    int field = 0;
+
+    char bufNgay[11];
+    sprintf(bufNgay, "%02d/%02d/%04d", ngay, thang, nam);
+    int subField = 0; // 0=ngay, 1=thang, 2=nam
+    int subCount = 0; // so chu so da nhap trong subField hien tai
+
+    bool soHDTrung = false;
+
+    // --- Pad so 0 vao truoc neu subField ngay/thang chi co 1 chu so ---
+    auto PadSubField = [&](){
+        if(subField == 0 && subCount == 1){
+            bufNgay[1] = bufNgay[0];
+            bufNgay[0] = '0';
+            subCount = 2;
+            ngay = (bufNgay[0]-'0')*10 + (bufNgay[1]-'0');
         }
-        break;
-    }
+        else if(subField == 1 && subCount == 1){
+            bufNgay[4] = bufNgay[3];
+            bufNgay[3] = '0';
+            subCount = 2;
+            thang = (bufNgay[3]-'0')*10 + (bufNgay[4]-'0');
+        }
+    };
+
+    // --- Hien thi lan dau ---
     SetColor(15, 0);
     gotoxy(TX + 13, TY + 3); printf("%-20s", sohd);
-//day monthh year
-	int ngay, thang, nam;
-	layNgayHienTai(ngay, thang, nam);
-	SetColor(15, 0);
-	gotoxy(TX + 13, TY + 5);
-	printf("%02d/%02d/%04d", ngay, thang, nam);
-	
-	while(true) {
-	    gotoxy(TX + 13, TY + 5);
-	    showCursor();
-	    if(!NhapNgayThangNam(ngay, thang, nam))
-	        return false; //Essc out
-	
-	    if(!KiemTraNgay(ngay, thang, nam)){
-	        SetColor(15, 12);
-	        gotoxy(TX + 2, TY + 12); printf("%-28s", "Loi: Ngay khong hop le!");
-	        Sleep(1500);
-	        gotoxy(TX + 2, TY + 12); printf("%-28s", " ");
-	        SetColor(15, 0);
-	        gotoxy(TX + 13, TY + 5);
-	        printf("%02d/%02d/%04d", ngay, thang, nam);
-	        continue; // nhap lai
-	    }
-	    break;
-	}
-	ngaylap = {ngay, thang, nam};
+    gotoxy(TX + 13, TY + 5); printf("%s", bufNgay);
+    gotoxy(TX + 13, TY + 7);
+    for(int i = 0; i < 2; i++){
+        SetColor(i == loaiIdx ? 0 : 15, i == loaiIdx ? 15 : 0);
+        printf(" %s ", tenLoai[i]);
+        SetColor(15, 0);
+        if(i == 0) printf(" / ");
+    }
     SetColor(15, 0);
-    gotoxy(TX + 13, TY + 7); 
-	printf("%-3s", " ");
-	gotoxy(TX + 13, TY + 7);
-	loai = NhapLoaiHoaDon();
-	SetColor(15, 0);
-	gotoxy(TX + 13, TY + 7); 
-	printf("%c", loai);
+    gotoxy(TX + 11, TY + 9); printf("  [ XAC NHAN ]  ");
 
-    return true;
+    while(true){
+        // --- Ve lai tat ca field ---
+        SetColor(15, 0);
+        gotoxy(TX + 13, TY + 3); printf("%-20s", sohd);
+        gotoxy(TX + 13, TY + 5); printf("%s", bufNgay);
+        gotoxy(TX + 13, TY + 7);
+        for(int i = 0; i < 2; i++){
+            if(i == loaiIdx)
+                SetColor(0, field == 2 ? 10 : 15);
+            else
+                SetColor(15, 0);
+            printf(" %s ", tenLoai[i]);
+            SetColor(15, 0);
+            if(i == 0) printf(" / ");
+        }
+
+        if(field == 3) SetColor(0, 10); else SetColor(15, 0);
+        gotoxy(TX + 11, TY + 9); printf("  [ XAC NHAN ]  ");
+        SetColor(15, 0);
+
+        // Neu dang trung thi lien tuc hien canh bao
+        if(soHDTrung){
+            SetColor(15, 12);
+            gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: So HD da ton tai!");
+            SetColor(15, 0);
+        }
+
+        // --- Cursor ---
+        if(field == 0){
+            gotoxy(TX + 13 + strlen(sohd), TY + 3);
+            showCursor();
+        } else if(field == 1){
+            int curPos = (subField == 0) ? subCount
+                       : (subField == 1) ? 3 + subCount
+                       :                   6 + subCount;
+            gotoxy(TX + 13 + curPos, TY + 5);
+            showCursor();
+        } else {
+            hideCursor();
+        }
+
+        char nut = _getch();
+
+        // --- Mui ten ---
+        if(nut == 224 || nut == -32 || nut == 0){
+            nut = _getch();
+
+            if(nut == 72){ // len
+                if(field == 1){
+                    PadSubField();
+                    subField = 0; subCount = 0;
+                }
+                field = (field > 0) ? field - 1 : 3;
+            }
+            else if(nut == 80){ // xuong
+                if(field == 1){
+                    PadSubField();
+                    subField = 0; subCount = 0;
+                }
+                field = (field < 3) ? field + 1 : 0;
+            }
+            else if(nut == 75){ // trai
+                if(field == 2){
+                    loaiIdx = (loaiIdx > 0) ? loaiIdx - 1 : 1;
+                    loai = dsLoai[loaiIdx];
+                }
+                else if(field == 1){
+                    if(subField > 0){
+                        PadSubField(); // pad subField hien tai truoc khi lui
+                        subField--;
+                        // Cursor dat cuoi sub-field vua lui ve
+                        subCount = (subField == 2) ? 4 : 2;
+                    }
+                }
+            }
+            else if(nut == 77){ // phai
+                if(field == 2){
+                    loaiIdx = (loaiIdx < 1) ? loaiIdx + 1 : 0;
+                    loai = dsLoai[loaiIdx];
+                }
+                else if(field == 1){
+                    if(subField < 2){
+                        PadSubField(); // pad subField hien tai truoc khi sang
+                        subField++;
+                        subCount = 0;
+                    }
+                }
+            }
+            continue;
+        }
+
+        // --- ESC ---
+        if(nut == 27){
+            SetColor(15, 0);
+            gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
+            hideCursor();
+            return false;
+        }
+
+        // --- Backspace ---
+        if(nut == 8){
+            if(field == 0){
+                int l = strlen(sohd);
+                if(l > 0){
+                    sohd[l-1] = '\0';
+                    soHDTrung = KiemTraTrungHD(dsnv, sohd);
+                    if(!soHDTrung){
+                        SetColor(15, 0);
+                        gotoxy(TX + 2, TY + 12); printf("%-30s", " ");
+                    }
+                }
+            }
+            else if(field == 1){
+                if(subCount > 0){
+                    subCount--;
+                    int idx = (subField == 0) ? subCount
+                            : (subField == 1) ? 3 + subCount
+                            :                   6 + subCount;
+                    bufNgay[idx] = '_';
+                }
+                else if(subField > 0){
+                    // Lui ve subField truoc, xoa chu so cuoi cua no
+                    subField--;
+                    subCount = (subField == 2) ? 3 : 1;
+                    int idx = (subField == 0) ? subCount
+                            : (subField == 1) ? 3 + subCount
+                            :                   6 + subCount;
+                    bufNgay[idx] = '_';
+                }
+            }
+            continue;
+        }
+
+        // --- Enter ---
+        if(nut == 13){
+            // field 0,1,2: chi xuong field ke
+            if(field == 0){
+                field = 1;
+                subField = 0; subCount = 0;
+                continue;
+            }
+            if(field == 1){
+                PadSubField();
+                subField = 0; subCount = 0;
+                field = 2;
+                continue;
+            }
+            if(field == 2){
+                loai = dsLoai[loaiIdx];
+                field = 3;
+                continue;
+            }
+
+            // --- Enter o nut XAC NHAN: validate tat ca ---
+            if(field == 3){
+                // Validate soHD rong
+                if(strlen(sohd) == 0){
+                    field = 0;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: Chua nhap So HD!");
+                    Sleep(1200);
+                    SetColor(15, 0);
+                    gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+                    continue;
+                }
+                // Validate soHD trung
+                if(KiemTraTrungHD(dsnv, sohd)){
+                    soHDTrung = true;
+                    field = 0; // bat buoc quay lai soHD de sua
+                    continue;
+                }
+                // Validate ngay
+                ngay  = (bufNgay[0]-'0')*10 + (bufNgay[1]-'0');
+                thang = (bufNgay[3]-'0')*10 + (bufNgay[4]-'0');
+                nam   = (bufNgay[6]-'0')*1000 + (bufNgay[7]-'0')*100
+                      + (bufNgay[8]-'0')*10   + (bufNgay[9]-'0');
+                if(!KiemTraNgay(ngay, thang, nam)){
+                    // Giu nguyen bufNgay, quay ve field ngay
+                    field = 1; subField = 0; subCount = 0;
+                    SetColor(15, 12);
+                    gotoxy(TX + 2, TY + 11); printf("%-30s", "Loi: Ngay khong hop le!");
+                    Sleep(1500);
+                    SetColor(15, 0);
+                    gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+                    continue;
+                }
+                // Tat ca hop le
+                ngaylap = {ngay, thang, nam};
+                loai = dsLoai[loaiIdx];
+                SetColor(15, 0);
+                gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+                gotoxy(TX + 11, TY + 9); printf("  [ XAC NHAN ]  ");
+                hideCursor();
+                return true;
+            }
+        }
+
+        // --- Ky tu: field soHD ---
+        if(field == 0){
+            if((nut >= 'a' && nut <= 'z') || (nut >= 'A' && nut <= 'Z') || (nut >= '0' && nut <= '9')){
+                int l = strlen(sohd);
+                if(l < 19){
+                    if(nut >= 'a' && nut <= 'z') nut -= 32;
+                    sohd[l] = nut; sohd[l+1] = '\0';
+                    // Kiem tra trung real-time
+                    soHDTrung = KiemTraTrungHD(dsnv, sohd);
+                    if(!soHDTrung){
+                        SetColor(15, 0);
+                        gotoxy(TX + 2, TY + 11); printf("%-30s", " ");
+                    }
+                }
+            }
+            continue;
+        }
+
+        // --- Ky tu: field ngayLap ---
+        if(field == 1 && nut >= '0' && nut <= '9'){
+		    if(subField == 0){
+		        // Lan dau gõ vao subField nay: xoa trang 2 vi tri
+		        if(subCount == 0){
+		            bufNgay[0] = '_'; bufNgay[1] = '_';
+		        }
+		        if(subCount < 2){
+		            bufNgay[subCount] = nut; subCount++;
+		        }
+		        if(subCount == 2){
+		            ngay = (bufNgay[0]-'0')*10 + (bufNgay[1]-'0');
+		            subField = 1; subCount = 0;
+		        }
+		    }
+		    else if(subField == 1){
+		        if(subCount == 0){
+		            bufNgay[3] = '_'; bufNgay[4] = '_';
+		        }
+		        if(subCount < 2){
+		            bufNgay[3+subCount] = nut; subCount++;
+		        }
+		        if(subCount == 2){
+		            thang = (bufNgay[3]-'0')*10 + (bufNgay[4]-'0');
+		            subField = 2; subCount = 0;
+		        }
+		    }
+		    else{ // subField == 2: nam
+		        if(subCount == 0){
+		            bufNgay[6] = '_'; bufNgay[7] = '_';
+		            bufNgay[8] = '_'; bufNgay[9] = '_';
+		        }
+		        if(subCount < 4){
+		            bufNgay[6+subCount] = nut; subCount++;
+		            if(subCount == 4)
+		                nam = (bufNgay[6]-'0')*1000 + (bufNgay[7]-'0')*100
+		                    + (bufNgay[8]-'0')*10   + (bufNgay[9]-'0');
+		        }
+		    }
+		    continue;
+		}
+    }
 }
 
 void veDsvt(PTRVATTU* mangPhu, int n, int viTri){
@@ -1188,9 +1438,14 @@ void veDongCT(int row, DS_CT_HOADON &dsct, PTRVATTU root, bool highlight, int st
 
     float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
     gotoxy(LX + 1, DATA_HD_Y0 + row);
-    printf(" %-4d%c %-10s%c %-20s%c %-4d%c %-9.0f%c %-4.1f%c %-12.0f",
-           stt, (char)179, ct.MAVT, (char)179, tenVT, (char)179,
-           ct.SOLUONG,(char)179, ct.DONGIA, (char)179, ct.VAT, (char)179,trigia);
+    printf(" %4d%c %-10s%c %-20s%c %4d%c %9.0f%c %4.1f%c %12.2f",
+           stt, (char)179,
+           ct.MAVT, (char)179,
+           tenVT, (char)179,
+           ct.SOLUONG, (char)179,
+           ct.DONGIA, (char)179,
+           ct.VAT, (char)179,
+           trigia);
 }
 
 void veBangCT(DS_CT_HOADON &dsct, PTRVATTU root, int viTriCT){
@@ -1212,9 +1467,10 @@ void veBangCT(DS_CT_HOADON &dsct, PTRVATTU root, int viTriCT){
         CT_HOADON &ct = dsct.ds[i];
         tongTrigia += ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
     }
-    SetColor(15, 11); // vang
-    gotoxy(LX + 2, LY + LH - 1);
-    printf("TONG TRI GIA: %-15.0f VND", tongTrigia);
+    SetColor(15, 0);
+    gotoxy(LX + 2, LY + LH);
+    cout << "TONG TRI GIA: " << tongTrigia << " VND";
+    // printf("TONG TRI GIA: %15.0f VND ", tongTrigia);
     SetColor(15, 9);
 }
 
@@ -1229,17 +1485,6 @@ void capNhatBangCT(DS_CT_HOADON &dsct, PTRVATTU root, int viTriCu, int viTriMoi)
 }
 
 bool NhapCTVaoHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, VATTU* vtChon) {
-    // Kiem tra trung
-//    for(int i = 0; i < dsct.soluong; i++) {
-//        if(strcmp(dsct.ds[i].MAVT, vtChon->MAVT) == 0) {
-//            SetColor(15, 12);
-//            gotoxy(LX + 2, GY - 1);
-//            printf("%-60s", "LOI: Vat tu nay da co trong hoa don!");
-//            Sleep(1200);
-//            gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
-//            return false;
-//        }
-//    }
 
     CT_HOADON ct;
     strcpy(ct.MAVT, vtChon->MAVT);
@@ -1253,6 +1498,7 @@ bool NhapCTVaoHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, 
 
     while(true) {
         SetColor(15, 11);
+        showCursor();
         gotoxy(colSL, rowMoi); printf("%-4s", " ");
         gotoxy(colSL, rowMoi);
         int sl = NhapSoNguyen();
@@ -1278,12 +1524,13 @@ bool NhapCTVaoHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, 
 
     while(true) {
         SetColor(15, 11);
+        showCursor();
         gotoxy(colDG, rowMoi); printf("%-9s", " ");
         gotoxy(colDG, rowMoi);
         float dg = NhapSoThuc();
-        if(dg < 0) {
+        if(dg <= 0) {
             SetColor(15, 12);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: Don gia phai >= 0!");
+            gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: Don gia phai > 0!");
             Sleep(1200);
             gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
             continue;
@@ -1294,6 +1541,7 @@ bool NhapCTVaoHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, 
 
     while(true) {
         SetColor(15, 11);
+        showCursor();
         gotoxy(colVAT, rowMoi); printf("%-4s", " ");
         gotoxy(colVAT, rowMoi);
         float vat = NhapSoThuc();
@@ -1470,8 +1718,14 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
                 int rowMoi = DATA_HD_Y0 + dsct.soluong;
     			SetColor(15, 11); // highlight dong moi
     			gotoxy(LX + 1, rowMoi);
-    			printf(" %-4d%c %-10s%c %-20s%c %-4s%c %-9s%c %-4s%c %-12s",
-           		dsct.soluong + 1, (char)179, "", (char)179, "", (char)179, "", (char)179, "", (char)179, "", (char)179, "");
+    			printf(" %4d%c %-10s%c %-20s%c %4s%c %9s%c %4s%c %12.2f",
+				    dsct.soluong + 1, (char)179,
+				    "", (char)179,
+				    "", (char)179,
+				    "", (char)179,
+				    "", (char)179,
+				    "", (char)179,
+				    "");
                 // Focus sang ds VT 
                 VATTU* vtChon = NULL;
 				veDsvt(mangPhu, n, viTriVT); // ve lan dau day du
@@ -1512,11 +1766,14 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
 					    vtChon = vtTam;
 					    SetColor(15, 11);
 					    gotoxy(LX + 1, rowMoi);
-					    printf(" %-4d%c %-10s%c %-20s%c %-4s%c %-9s%c %-4s%c %-12s",
-					           dsct.soluong + 1, (char)179,
-					           vtChon->MAVT, (char)179,
-					           vtChon->TENVT, (char)179,
-					           "", (char)179, "", (char)179, "", (char)179, "");
+					    printf(" %4d%c %-10s%c %-20s%c %4s%c %9s%c %4s%c %12.2f",
+						    dsct.soluong + 1, (char)179,
+						    vtChon->MAVT, (char)179,
+						    vtChon->TENVT, (char)179,
+						    "", (char)179,
+						    "", (char)179,
+						    "", (char)179,
+						    "");
 					    break;
 					}
 				    else if(k == 27) {

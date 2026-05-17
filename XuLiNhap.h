@@ -55,22 +55,28 @@ int SoNgayTrongThang(int thang, int nam){
     }
 }
 
-bool KiemTraNgay(int day, int month, int year){
-	if(year < 0 || year > 2026) return false;
-	if(month < 1 || month > 12) return false;
-	
-	int maxDay = SoNgayTrongThang(month, year);
-	if(day < 1 || day > maxDay) return false;
-	
-	return true;
-}
-
 void layNgayHienTai(int &day, int &month, int &year){
     time_t t = time(0);
     struct tm* now = localtime(&t);
     day   = now->tm_mday;
     month = now->tm_mon + 1;  
     year  = now->tm_year + 1900; 
+}
+
+bool KiemTraNgay(int day, int month, int year){
+    int ngayHT, thangHT, namHT;
+    layNgayHienTai(ngayHT, thangHT, namHT);
+
+    if(year < 1900 || year > namHT) return false;
+    
+    if(month < 1 || month > 12) return false;
+	if(year == namHT && month > thangHT) return false; // so sanh thang khi cung nam
+	
+    int maxDay = SoNgayTrongThang(month, year);
+    if(day < 1 || day > maxDay) return false;
+    if(year == namHT && month == thangHT && day > ngayHT) return false;// Chi so sanh ngay hien tai khi cung nam VA cung thang
+
+    return true;
 }
 
 bool NhapNgayThangNam(int &day, int &month, int &year) {
