@@ -73,8 +73,8 @@ void layNgayHienTai(int &day, int &month, int &year){
     year  = now->tm_year + 1900; 
 }
 
-bool NhapNgayThangNam(int &day, int &month, int &year) {
-    layNgayHienTai(day, month, year);
+bool NhapNgayThangNam(int &day, int &month, int &year){
+//    layNgayHienTai(day, month, year);
 
     // Luu/doc toa do
     CONSOLE_SCREEN_BUFFER_INFO csbi;
@@ -83,7 +83,7 @@ bool NhapNgayThangNam(int &day, int &month, int &year) {
     int startY = csbi.dwCursorPosition.Y;
 
     //day
-    while(true) {
+    while(true){
         // Hien thi mac dinh
 //        SetColor(15, 0);
         gotoxy(startX, startY);
@@ -147,7 +147,7 @@ bool NhapNgayThangNam(int &day, int &month, int &year) {
     showCursor();
     int m = 0, count = 0;
     bool thoat = false;
-    while(true) {
+    while(true){
         char ch = _getch();
         if(ch == 27){ hideCursor(); return false; }
         if(ch == 13) {
@@ -192,11 +192,11 @@ bool NhapNgayThangNam(int &day, int &month, int &year) {
             }
         }
     }
-    if(!thoat) month = m;
-    gotoxy(mX, mY);
-    printf("%02d/", month);
-    break;
-}
+	    if(!thoat) month = m;
+	    gotoxy(mX, mY);
+	    printf("%02d/", month);
+	    break;
+	}
 
     //year
     GetConsoleScreenBufferInfo(hCon, &csbi);

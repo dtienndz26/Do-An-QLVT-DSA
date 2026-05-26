@@ -5,11 +5,7 @@
 #include "Data.h"
 #include "giaoDienConSole.h"
 #include "MenuChinh_UI_moi.h"
-<<<<<<< HEAD
-//123212
-=======
 //123
->>>>>>> ceb932383a2ac52ebb4ad0691c1fa1d074ae5529
 int main(){
     system("mode con cols=140  lines=35");
     system("color F9");
@@ -34,7 +30,7 @@ int main(){
                 GiaoDienNV(dsnv, dsvt); 
                 break;
             case 2:
-//            	GiaoDienTK();
+            	GiaoDienTKHD(dsnv, dsvt);
                 break;
 
             case 3:
