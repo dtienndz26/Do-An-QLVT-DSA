@@ -3,6 +3,7 @@
 #include <iostream>
 #include <conio.h>
 #include <string.h>
+#include <cstdlib>
 #include <ctime>
 #include <sstream>
 #include <windows.h>
@@ -55,16 +56,6 @@ int SoNgayTrongThang(int thang, int nam){
     }
 }
 
-bool KiemTraNgay(int day, int month, int year){
-	if(year < 0 || year > 2026) return false;
-	if(month < 1 || month > 12) return false;
-	
-	int maxDay = SoNgayTrongThang(month, year);
-	if(day < 1 || day > maxDay) return false;
-	
-	return true;
-}
-
 void layNgayHienTai(int &day, int &month, int &year){
     time_t t = time(0);
     struct tm* now = localtime(&t);
@@ -73,8 +64,29 @@ void layNgayHienTai(int &day, int &month, int &year){
     year  = now->tm_year + 1900; 
 }
 
+<<<<<<< HEAD
 bool NhapNgayThangNam(int &day, int &month, int &year){
 //    layNgayHienTai(day, month, year);
+=======
+bool KiemTraNgay(int day, int month, int year){
+    int ngayHT, thangHT, namHT;
+    layNgayHienTai(ngayHT, thangHT, namHT);
+
+    if(year < 1900 || year > namHT) return false;
+    
+    if(month < 1 || month > 12) return false;
+	if(year == namHT && month > thangHT) return false; // so sanh thang khi cung nam
+	
+    int maxDay = SoNgayTrongThang(month, year);
+    if(day < 1 || day > maxDay) return false;
+    if(year == namHT && month == thangHT && day > ngayHT) return false;// Chi so sanh ngay hien tai khi cung nam VA cung thang
+
+    return true;
+}
+
+bool NhapNgayThangNam(int &day, int &month, int &year) {
+    layNgayHienTai(day, month, year);
+>>>>>>> c53ac7ed2de952d28a465f744eb0f98386bedf44
 
     // Luu/doc toa do
     CONSOLE_SCREEN_BUFFER_INFO csbi;
