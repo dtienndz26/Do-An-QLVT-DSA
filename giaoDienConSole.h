@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "XuLiVat_Tu.h"
 #include "XuLiNhan_Vien.h"
+#include "VATTU_undo.h"
 
 using namespace std;
 //0 den
@@ -170,7 +171,7 @@ void veLayOutVT(){
     veFormSua();
     SetColor(15, 0);
     gotoxy(1, GY); 
-    cout <<"F2: THEM | F3: SUA | DEL: XOA | F4: IN DS | ESC: THOAT | MUI TEN: DI CHUYEN";
+    cout <<"F2: THEM | F3: SUA | DEL: XOA | F4: IN DS | F5: UNDO | ESC: THOAT | MUI TEN: DI CHUYEN";
 }
 
 void veDongVatTu(int row, VATTU &vt, bool highlight, int stt){
@@ -253,7 +254,7 @@ void infoVT(VATTU* vt) {
     gotoxy(SX + 11, SY + 9); printf("%-20d", vt->SLTON);
 }
 
-bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang){
+bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, Undo_Stack &undoStack){
     bool coThemMoi = false;
     
     while(true){
@@ -405,7 +406,13 @@ bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int
                     gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
                     continue;
                 }
-                
+                // undo
+                UndoData u;
+				
+				u.type = THEM;
+				u.data = vtMoi;
+				
+				undoStack.push(u);
                 // Luu
                 ThemNodeVaoCay(root, vtMoi);
                 coThemMoi = true;
@@ -489,7 +496,7 @@ bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int
     }
 }
 
-bool XuLyXoaVT(PTRVATTU &root, DS_NHANVIEN &dsnv, VATTU* &vtDangChon, PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang) {
+bool XuLyXoaVT(PTRVATTU &root, DS_NHANVIEN &dsnv, VATTU* &vtDangChon, PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, Undo_Stack &undoStack) {
     if(vtDangChon == NULL) return false;
     
     if(CheckVatTuDaLapHD(dsnv, vtDangChon->MAVT)){
@@ -560,6 +567,12 @@ bool XuLyXoaVT(PTRVATTU &root, DS_NHANVIEN &dsnv, VATTU* &vtDangChon, PTRVATTU* 
 			    SetColor(15, 0);
 			    return false;
 			}
+			//undo  
+			UndoData u;
+		    u.type = XOA;
+		    u.data = *vtDangChon;   
+		    undoStack.push(u);
+		    
             
             // YES = xoa
             bool thanhCong = false;
@@ -583,7 +596,7 @@ bool XuLyXoaVT(PTRVATTU &root, DS_NHANVIEN &dsnv, VATTU* &vtDangChon, PTRVATTU* 
     }
 }
 
-void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATTU* vtDangChon){
+void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATTU* vtDangChon, Undo_Stack &undoStack){
     if(vtDangChon == NULL) return;
     
     // Hien thi du lieu hien tai
@@ -692,7 +705,11 @@ void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATT
                 gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
                 continue;
             }
-            
+            //undo
+            UndoData u;
+		    u.type = SUA;
+		    u.data = *vtDangChon;   
+		    undoStack.push(u);
             // Luu
             strcpy(vtDangChon->TENVT, tenMoi);
             strcpy(vtDangChon->DVT, dvtMoi);
@@ -914,6 +931,7 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
     int n = 0;
     PTRVATTU* mangPhu = NULL; 
+    Undo_Stack undoStack;
     
     capNhatMang(root, mangPhu, n); 
     veLayOutVT();
@@ -937,20 +955,87 @@ void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
             else if(nut == 80) // XUONG
                 viTriBang = (viTriBang < soLuongTimThay - 1) ? viTriBang + 1 : 0;
             else if(nut == 60){ //F2-THEM
-				XuLyThemVT(root, mangPhu, n, searchStr, viTriBang);
+				XuLyThemVT(root, mangPhu, n, searchStr, viTriBang, undoStack);
     		}
             else if(nut == 61){ // F3-SUA
-				XuLySuaVT(mangPhu, n, searchStr, viTriBang, vtDangChon);
+				XuLySuaVT(mangPhu, n, searchStr, viTriBang, vtDangChon, undoStack);
 			}
             else if(nut == 83){  // DEL-XOA
 				if(vtDangChon != NULL){
-        			XuLyXoaVT(root, dsnv, vtDangChon, mangPhu, n, searchStr, viTriBang);
+        			XuLyXoaVT(root, dsnv, vtDangChon, mangPhu, n, searchStr, viTriBang, undoStack);
 				}
 			}
-			else if(nut == 62){ // F4 - IN  <-- THEM DONG NAY
+			else if(nut == 62){ // F4 - IN 
         		GiaoDienInDSVatTu(mangPhu, n);
         		veLayOutVT();   // ve lai layout chinh sau khi thoat tab in
     		}
+    		else if(nut == 63) { // F5
+			    if(!undoStack.empty()) {
+			        UndoData data = undoStack.top();
+			        undoStack.pop();
+			
+			        if(data.type == THEM) {
+			            bool thanhCong = false;
+			            char maXoa[11];
+			            strcpy(maXoa, data.data.MAVT);  
+			            XoaVatTu(root, maXoa, thanhCong);
+			
+			            if(thanhCong){
+			                capNhatMang(root, mangPhu, n);
+			                if(viTriBang >= n && n > 0) viTriBang = n - 1;
+			                VATTU* vtTam = NULL;
+			                locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+			                SetColor(15, 10);
+			                gotoxy(LX + 2, GY - 1); printf("=> UNDO THEM THANH CONG");
+			                Sleep(2000);
+			                gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+			            }
+			        }
+			        else if(data.type == SUA) {
+			            PTRVATTU node = TimKiemVatTu(root, data.data.MAVT);
+			            if(node != NULL){
+			                strcpy(node->data.TENVT, data.data.TENVT);
+			                strcpy(node->data.DVT,   data.data.DVT);
+			                capNhatMang(root, mangPhu, n);
+			                VATTU* vtTam = NULL;
+			                locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+			                infoVT(vtTam);
+			                SetColor(15, 10);
+			                gotoxy(LX + 2, GY - 1); printf("=> UNDO SUA THANH CONG");
+			                Sleep(2000);
+			                gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+			            }
+			        }
+			        else if(data.type == XOA) {
+			        	// Undo xóa = thêm l?i v?t tu vào cây
+					    ThemNodeVaoCay(root, data.data);
+					    capNhatMang(root, mangPhu, n);
+					    
+					    // Tìm l?i v? trí c?a nó trong m?ng d? highlight
+					    viTriBang = 0;
+					    for(int i = 0; i < n; i++){
+					        if(strcmp(mangPhu[i]->data.MAVT, data.data.MAVT) == 0){
+					            viTriBang = i;
+					            break;
+					        }
+					    }
+					    
+					    VATTU* vtTam = NULL;
+					    locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+					    infoVT(vtTam);
+					    SetColor(15, 10);
+					    gotoxy(LX + 2, GY - 1); printf("=> UNDO XOA THANH CONG");
+					    Sleep(2000);
+    					gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+					}
+			    }
+			    else {
+			        SetColor(15, 12);
+			        gotoxy(LX + 2, GY - 1); printf("Khong co gi de undo!");
+			        Sleep(200);
+			        gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+			    }
+			}
 		}
         else if(nut == 27){
         	if(mangPhu != NULL)
