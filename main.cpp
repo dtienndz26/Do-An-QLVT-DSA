@@ -5,12 +5,9 @@
 #include "Data.h"
 #include "giaoDienConSole.h"
 #include "MenuChinh_UI_moi.h"
-<<<<<<< HEAD
-//123
-=======
 
 //123212
->>>>>>> c53ac7ed2de952d28a465f744eb0f98386bedf44
+
 int main(){
     system("mode con cols=140  lines=35");
     system("color F9");

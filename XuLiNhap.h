@@ -64,10 +64,6 @@ void layNgayHienTai(int &day, int &month, int &year){
     year  = now->tm_year + 1900; 
 }
 
-<<<<<<< HEAD
-bool NhapNgayThangNam(int &day, int &month, int &year){
-//    layNgayHienTai(day, month, year);
-=======
 bool KiemTraNgay(int day, int month, int year){
     int ngayHT, thangHT, namHT;
     layNgayHienTai(ngayHT, thangHT, namHT);
@@ -86,7 +82,6 @@ bool KiemTraNgay(int day, int month, int year){
 
 bool NhapNgayThangNam(int &day, int &month, int &year) {
     layNgayHienTai(day, month, year);
->>>>>>> c53ac7ed2de952d28a465f744eb0f98386bedf44
 
     // Luu/doc toa do
     CONSOLE_SCREEN_BUFFER_INFO csbi;
