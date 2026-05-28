@@ -5,6 +5,8 @@
 #include "Data.h"
 #include "giaoDienConSole.h"
 #include "MenuChinh_UI_moi.h"
+#include "VATTU_undo.h"
+#include "NHANVIEN_undo.h"
 
 //123212
 
@@ -21,15 +23,18 @@ int main(){
     DS_NHANVIEN dsnv;
     dsnv.soluong = 0;
     DocFileNhanVien(dsnv);
+    
+    Undo_Stack undoStack;
+    Undo_StackNV undoStackNV; 
 
     while(true){
 		int chon = MenuChinh_UI(dsnv, dsvt);	
         switch(chon){
             case 0: // VAT TU
-            	GiaoDienVatTu(dsvt, dsnv);
+            	GiaoDienVatTu(dsvt, dsnv, undoStack);
                 break;
             case 1: 
-                GiaoDienNV(dsnv, dsvt); 
+                GiaoDienNV(dsnv, dsvt, undoStackNV); 
                 break;
             case 2:
             	GiaoDienTKHD(dsnv, dsvt);

@@ -6,6 +6,7 @@
 #include "XuLiVat_Tu.h"
 #include "XuLiNhan_Vien.h"
 #include "VATTU_undo.h"
+#include "NHANVIEN_undo.h"
 
 using namespace std;
 //0 den
@@ -928,10 +929,9 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 	}
 }
 
-void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
+void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv, Undo_Stack &undoStack){
     int n = 0;
     PTRVATTU* mangPhu = NULL; 
-    Undo_Stack undoStack;
     
     capNhatMang(root, mangPhu, n); 
     veLayOutVT();
@@ -1032,7 +1032,7 @@ void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv){
 			    else {
 			        SetColor(15, 12);
 			        gotoxy(LX + 2, GY - 1); printf("Khong co gi de undo!");
-			        Sleep(200);
+			        Sleep(2000);
 			        gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
 			    }
 			}
@@ -2010,7 +2010,7 @@ void veLayOutNV(){
     veFormSuaNV();
     SetColor(15, 0);
     gotoxy(1, GY); 
-cout << "F2: THEM | F3: SUA | DEL: XOA | F4: IN DS | ESC: THOAT | ENTER: CHON NV LAP HOA DON";
+cout << "F2: THEM | F3: SUA | DEL: XOA | F4: IN DS | F5: UNDO | ESC: THOAT | ENTER: CHON NV LAP HOA DON";
 }
 void veDongNhanVien(int row, NHANVIEN* nv, bool highlight, int stt){
     if(highlight) SetColor(15, 11);
@@ -2073,7 +2073,7 @@ int locVaVeDanhSachNV(DS_NHANVIEN &dsnv, char* keyword, int viTriBang, NHANVIEN*
     return count;
 }
 
-void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
+void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, Undo_StackNV &undoStack){
     if(dsnv.soluong >= MAX_NV){
         SetColor(15, 12);
         gotoxy(TX + 2, TY + 12); cout << "=> DANH SACH DA DAY!";
@@ -2251,6 +2251,15 @@ void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
                     gotoxy(TX + 2, TY + 12); printf("%-25s", " ");
                     continue;
                 }
+                // undo
+                UndoDataNV u;
+				u.type = THEM;
+				strcpy(u.data.MANV, ma);
+				strcpy(u.data.HO,   ho);
+				strcpy(u.data.TEN,  ten);
+				strcpy(u.data.PHAI, phai);
+				u.data.dshd = NULL;
+				undoStack.push(u);
                 
                 // Luu
                 NHANVIEN* nvMoi = new NHANVIEN;
@@ -2260,6 +2269,7 @@ void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
                 strcpy(nvMoi->PHAI, phai);
                 nvMoi->dshd = NULL;
                 ThemNhanVien(dsnv, nvMoi);
+    
                 
                 searchStr[0] = '\0';
                 gotoxy(SEARCH_X, SEARCH_Y);
@@ -2320,7 +2330,7 @@ void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang){
     }
 }
 
-void XuLySuaNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, NHANVIEN* nvDangChon){
+void XuLySuaNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, NHANVIEN* nvDangChon, Undo_StackNV &undoStack){
     if(nvDangChon == NULL) return;
     
     // Copy du lieu vao bien tam
@@ -2448,7 +2458,12 @@ void XuLySuaNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, NHANVIEN* nvD
                 gotoxy(SX + 2, SY + 12); printf("%-25s", " ");
                 continue;
             }
-            
+            //undo
+            UndoDataNV u;
+			u.type = SUA;
+			u.data = *nvDangChon; 
+			undoStack.push(u);
+			            
             // Luu
             strcpy(nvDangChon->HO,   hoMoi);
             strcpy(nvDangChon->TEN,  tenMoi);
@@ -2504,7 +2519,7 @@ void XuLySuaNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, NHANVIEN* nvD
     }
 }
 
-void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &viTriBang){
+void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &viTriBang, Undo_StackNV &undoStack){
     if(nvDangChon == NULL) return;
     
     if(nvDangChon->dshd != NULL){
@@ -2573,6 +2588,12 @@ void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &vi
             }
             
             // YES: xoa
+            //undo 
+            UndoDataNV u;
+			u.type = XOA;
+			u.data = *nvDangChon;  // luu lai truoc khi xoa 
+			undoStack.push(u);
+            
             int viTri = TimKiemNhanVien(dsnv, nvDangChon->MANV);
             if(viTri == -1) return;
             
@@ -2740,7 +2761,7 @@ void GiaoDienInDSNhanVien(DS_NHANVIEN &dsnv) {
     }
 }
 
-void GiaoDienNV(DS_NHANVIEN &dsnv, PTRVATTU &root){
+void GiaoDienNV(DS_NHANVIEN &dsnv, PTRVATTU &root, Undo_StackNV &undoStack){
     veLayOutNV();
     
     int viTriBang = 0;  
@@ -2763,18 +2784,78 @@ void GiaoDienNV(DS_NHANVIEN &dsnv, PTRVATTU &root){
             else if(nut == 80) // XUONG
                 viTriBang = (viTriBang < soLuongTimThay - 1) ? viTriBang + 1 : 0;
             else if(nut == 60){ // F2
-                XuLyThemNV(dsnv, searchStr, viTriBang);
+                XuLyThemNV(dsnv, searchStr, viTriBang, undoStack);
 			}
             else if(nut == 61){ // F3
-                XuLySuaNV(dsnv, searchStr, viTriBang, nvDangChon);
+                XuLySuaNV(dsnv, searchStr, viTriBang, nvDangChon, undoStack);
             }
             else if(nut == 83){ // DEL
                 if(nvDangChon != NULL)
-                    XuLyXoaNV(dsnv, nvDangChon, searchStr, viTriBang);
+                    XuLyXoaNV(dsnv, nvDangChon, searchStr, viTriBang, undoStack);
             }
             else if(nut == 62){ // F4 - IN DS
     			GiaoDienInDSNhanVien(dsnv);
     				veLayOutNV(); // ve lai layout chinh sau khi thoat
+			}
+			else if(nut == 63) { // F5
+			    if(!undoStack.empty()) {
+			        UndoDataNV data = undoStack.top();
+			        undoStack.pop();
+			
+			        if(data.type == THEM) {
+			            int viTri = TimKiemNhanVien(dsnv, data.data.MANV);
+			            if(viTri != -1){
+			                delete dsnv.ds[viTri];
+			                for(int i = viTri; i < dsnv.soluong - 1; i++)
+			                    dsnv.ds[i] = dsnv.ds[i + 1];
+			                dsnv.soluong--;
+			                if(viTriBang >= dsnv.soluong && dsnv.soluong > 0)
+			                    viTriBang = dsnv.soluong - 1;
+			                NHANVIEN* nvTam = NULL;
+			                locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
+			                infoNV(nvTam);
+			                SetColor(15, 10);
+			                gotoxy(LX + 2, GY - 1); printf("=> UNDO THEM THANH CONG");
+			                Sleep(2000);
+			                gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+			            }
+			        }
+			        else if(data.type == SUA) {
+			                int viTri = TimKiemNhanVien(dsnv, data.data.MANV);
+				            if(viTri != -1){
+				                strcpy(dsnv.ds[viTri]->HO,   data.data.HO);
+				                strcpy(dsnv.ds[viTri]->TEN,  data.data.TEN);
+				                strcpy(dsnv.ds[viTri]->PHAI, data.data.PHAI);
+				                NHANVIEN* nvTam = NULL;
+				                locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
+				                infoNV(nvTam);
+				                SetColor(15, 10);
+				                gotoxy(LX + 2, GY - 1); printf("=> UNDO SUA THANH CONG");
+				                Sleep(2000);
+				                gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+				            }
+			        }
+			        else if(data.type == XOA) {
+			        	NHANVIEN* nvMoi = new NHANVIEN;
+			            *nvMoi = data.data;
+			            nvMoi->dshd = NULL;  // dshd không th? khôi ph?c
+			            ThemNhanVien(dsnv, nvMoi);
+			            viTriBang = TimKiemNhanVien(dsnv, data.data.MANV);
+			            NHANVIEN* nvTam = NULL;
+			            locVaVeDanhSachNV(dsnv, searchStr, viTriBang, nvTam);
+			            infoNV(nvTam);
+			            SetColor(15, 10);
+			            gotoxy(LX + 2, GY - 1); printf("=> UNDO XOA THANH CONG");
+			            Sleep(2000);
+			            gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+					}
+			    }
+			    else {
+			        SetColor(15, 12);
+			        gotoxy(LX + 2, GY - 1); printf("Khong co gi de undo!");
+			        Sleep(2000);
+			        gotoxy(LX + 2, GY - 1); printf("%-50s", " ");
+			    }
 			}
         }
         else if(nut == 27) return; // ESC 
