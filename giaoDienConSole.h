@@ -465,6 +465,10 @@ bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int
 				            vtMoi.TENVT[l] = nut;
 				            vtMoi.TENVT[l+1] = '\0';
 				        }
+				        else if(nut >= '0' && nut <= '9'){
+				        	vtMoi.TENVT[l] = nut;
+				            vtMoi.TENVT[l+1] = '\0';
+				        }
 				    }
 				}
 				else if(field == 2){
@@ -745,6 +749,9 @@ void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATT
                         }
                         tenMoi[l] = nut; tenMoi[l+1] = '\0';
                     }
+                    else if(nut >= '0' && nut <= '9'){
+                    	tenMoi[l] = nut; tenMoi[l+1] = '\0';
+					}
                 }
             }
             else if(field == 1){
@@ -1099,7 +1106,8 @@ void veLayOutLapHD(){
     gotoxy(1, GY); printf("%-100s", " ");
     SetColor(15, 0);
     gotoxy(1, GY);
-    cout << "F2: THEM VT | DEL: XOA VT | F10: LUU HD | ESC: HUY";
+    printf(" <%c%c> : Di chuyen | Enter: Chon | F2: THEM VT | F3: SUA VT | DEL: XOA VT | F10: LUU HD | ESC: HUY", 24, 25); 
+    // cout << "<-%c%c->: Di chuyen | Enter: Chon | F2: THEM VT | DEL: XOA VT | F10: LUU HD | ESC: HUY";
 }
 
 void capNhatHeaderHD(char* sohd, date ngaylap, char loai, NHANVIEN* nv) {
@@ -1546,7 +1554,7 @@ void veDongCT(int row, DS_CT_HOADON &dsct, PTRVATTU root, bool highlight, int st
 
     float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
     gotoxy(LX + 1, DATA_HD_Y0 + row);
-    printf(" %4d%c %-10s%c %-20s%c %4d%c %9.0f%c %4.1f%c %12.2f",
+    printf(" %4d%c %-10s%c %-20s%c %4d%c %9.2f%c %4.2f%c %12.2f",
            stt, (char)179,
            ct.MAVT, (char)179,
            tenVT, (char)179,
@@ -1575,9 +1583,10 @@ void veBangCT(DS_CT_HOADON &dsct, PTRVATTU root, int viTriCT){
         CT_HOADON &ct = dsct.ds[i];
         tongTrigia += ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
     }
+    gotoxy(LX + 16, LY + LH); cout << "                      ";
     SetColor(15, 0);
     gotoxy(LX + 2, LY + LH);
-    cout << "TONG TRI GIA: " << tongTrigia << " VND";
+    cout << "TONG TRI GIA: " << fixed << setprecision(2) << tongTrigia << " VND";
     // printf("TONG TRI GIA: %15.0f VND ", tongTrigia);
     SetColor(15, 9);
 }
@@ -1592,88 +1601,205 @@ void capNhatBangCT(DS_CT_HOADON &dsct, PTRVATTU root, int viTriCu, int viTriMoi)
         veDongCT(viTriMoi, dsct, root, true, viTriMoi + 1);
 }
 
-bool NhapCTVaoHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, VATTU* vtChon) {
-
+bool NhapCTVaoHD(DS_CT_HOADON &dsct,  char loai, PTRVATTU root, float &trigiaHD, VATTU* vtChon){
     CT_HOADON ct;
     strcpy(ct.MAVT, vtChon->MAVT);
 
     int rowMoi = DATA_HD_Y0 + dsct.soluong;
 
-    // Toa do chinh xac cac cot
-    const int colSL  = LX + 41;
-    const int colDG  = LX + 47;
-    const int colVAT = LX + 58;
+    const int cols[] = {
+	    LX + 41, // SL
+	    LX + 47, // DG
+	    LX + 58  // VAT
+	};
 
-    while(true) {
+    const int maxLen[] = {
+	    5,
+	    10,
+	    5
+	};
+
+    string data[3] = {
+        "", "", ""
+    };
+
+    int field = 0;// 0 = SL, 1 = DON GIA, 2 = VAT
+
+    while (true){
+        // VE CAC FIELD
         SetColor(15, 11);
+        // VE LAI CAC DAU |
+        gotoxy(LX + 40, rowMoi); printf("%c", 179); // truoc SL
+		gotoxy(LX + 46, rowMoi); printf("%c", 179);
+		gotoxy(LX + 57, rowMoi); printf("%c", 179);
+		gotoxy(LX + 63, rowMoi); printf("%c", 179);
+
+        gotoxy(cols[0], rowMoi);
+        printf("%-5s", data[0].c_str());
+
+        gotoxy(cols[1], rowMoi);
+        printf("%-10s", data[1].c_str());
+
+        gotoxy(cols[2], rowMoi);
+        printf("%-4s", data[2].c_str());
+
+        // DAT CURSOR O CUOI FIELD
+        gotoxy(cols[field] + data[field].length(), rowMoi);
+
         showCursor();
-        gotoxy(colSL, rowMoi); printf("%-4s", " ");
-        gotoxy(colSL, rowMoi);
-        int sl = NhapSoNguyen();
-        if(sl == -1) return false; // ESC
-        if(sl <= 0) {
-            SetColor(15, 12);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: So luong phai > 0!");
-            Sleep(1200);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+        int c = _getch();
+        if (c == 224 || c == 0){
+            int c2 = _getch();
+
+            // LEFT
+            if (c2 == 75){
+                if (field > 0){
+                    field--;
+                }
+            }
+
+            // RIGHT -> FIELD SAU
+            else if (c2 == 77){
+                if (field < 2){
+                    field++;
+                }
+            }
+
+            // DELETE
+            else if (c2 == 83){
+                if (!data[field].empty()){
+                    data[field].pop_back();
+                }
+            }
+
             continue;
         }
-        if(loai == 'X' && sl > vtChon->SLTON) {
-            SetColor(15, 12);
-            gotoxy(LX + 2, GY - 1);
-            printf("LOI: Chi con %d VT trong kho!%-30s", vtChon->SLTON, " ");
-            Sleep(1200);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+
+        // ESC -> HUY
+        if (c == 27){
+            hideCursor();
+            return false;
+        }
+
+        // BACKSPACE
+        if (c == 8){
+            if (!data[field].empty()){
+                data[field].pop_back();
+            }
+
             continue;
         }
-        ct.SOLUONG = sl;
-        break;
+
+        // ENTER -> HOAN TAT THEM CHI TIET
+        if (c == 13){
+            // KIEM TRA RONG
+            if (data[0].empty())
+            {
+                SetColor(15, 12);
+
+                gotoxy(LX + 2, GY - 1);
+                printf("%-60s", "LOI: Chua nhap so luong!");
+
+                continue;
+            }
+
+            if (data[1].empty())
+            {
+                SetColor(15, 12);
+
+                gotoxy(LX + 2, GY - 1);
+                printf("%-60s", "LOI: Chua nhap don gia!");
+
+                continue;
+            }
+
+            if (data[2].empty())
+            {
+                data[2] = "0";
+            }
+
+            // DOI KIEU
+            int sl = stoi(data[0]);
+            float dg = stof(data[1]);
+            float vat = stof(data[2]);
+
+            // KIEM TRA DU LIEU
+            const char* err = NULL;
+
+            if (sl <= 0){
+                err = "LOI: So luong phai > 0!";
+            }
+            else if (loai == 'X' && sl > vtChon->SLTON){
+                err = "LOI: Vuot qua so luong ton!";
+            }
+            else if (dg <= 0){
+                err = "LOI: Don gia phai > 0!";
+            }
+            else if (vat < 0){
+                err = "LOI: VAT phai >= 0!";
+            }
+
+            // BAO LOI
+            if (err != NULL){
+                SetColor(15, 12);
+
+                gotoxy(LX + 2, GY - 1);
+                printf("%-60s", err);
+
+                continue;
+            }
+            else{
+            	gotoxy(LX + 2, GY - 1);
+                printf("%-60s", " ");
+			}
+
+            // LUU CHI TIET HOA DON
+            ct.SOLUONG = sl;
+            ct.DONGIA  = dg;
+            ct.VAT     = vat;
+
+            // CAP NHAT TON
+            if (loai == 'X'){
+                vtChon->SLTON -= sl;
+            }
+            else{
+                vtChon->SLTON += sl;
+            }
+
+            // TRI GIA HOA DON
+            trigiaHD += sl * dg * (1 + vat / 100.0f);
+
+            // THEM VAO DSCT
+            dsct.ds[dsct.soluong++] = ct;
+
+            hideCursor();
+
+            return true;
+        }
+
+        // NHAP SO
+        if (isdigit(c)) {
+            if (data[field].length() < maxLen[field]) {
+                data[field] += (char)c;
+            }
+        }
+
+        // NHAP DAU .
+        else if ((field == 1 || field == 2) && c == '.'){
+            // CHUA CO .
+            if (data[field].find('.') == string::npos){
+                if (data[field].length() < maxLen[field]){
+                    // NEU RONG -> THEM 0.
+                    if (data[field].empty()){
+                        data[field] = "0.";
+                    }
+                    else{
+                        data[field] += '.';
+                    }
+                }
+            }
+        }
     }
-
-    while(true) {
-        SetColor(15, 11);
-        showCursor();
-        gotoxy(colDG, rowMoi); printf("%-9s", " ");
-        gotoxy(colDG, rowMoi);
-        float dg = NhapSoThuc();
-        if(dg <= 0) {
-            SetColor(15, 12);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: Don gia phai > 0!");
-            Sleep(1200);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
-            continue;
-        }
-        ct.DONGIA = dg;
-        break;
-    }
-
-    while(true) {
-        SetColor(15, 11);
-        showCursor();
-        gotoxy(colVAT, rowMoi); printf("%-4s", " ");
-        gotoxy(colVAT, rowMoi);
-        float vat = NhapSoThuc();
-        if(vat < 0) {
-            SetColor(15, 12);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: VAT phai >= 0!");
-            Sleep(1200);
-            gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
-            continue;
-        }
-        ct.VAT = vat;
-        break;
-    }
-
-    // Cap nhat SLTON va trigiaHD
-    if(loai == 'X') vtChon->SLTON -= ct.SOLUONG;
-    else            vtChon->SLTON += ct.SOLUONG;
-
-    trigiaHD += ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
-
-    // Them vao dsct
-    dsct.ds[dsct.soluong++] = ct;
-
-    return true;
 }
 
 void XoaCTHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, int &viTriCT) {
@@ -1756,6 +1882,225 @@ void XoaCTHD(DS_CT_HOADON &dsct, char loai, PTRVATTU root, float &trigiaHD, int 
         }
     }
 }
+
+bool SuaCTHoaDon(DS_CT_HOADON &dsct, int viTri, char loai, VATTU *vt, float &trigiaHD){
+    if (viTri < 0 || viTri >= dsct.soluong)
+        return false;
+
+    CT_HOADON &ct = dsct.ds[viTri];
+
+    // HOAN TRA TON KHO CU
+    if (loai == 'X')
+        vt->SLTON += ct.SOLUONG;
+    else
+        vt->SLTON -= ct.SOLUONG;
+
+    // TRU TRI GIA CU
+    trigiaHD -= ct.SOLUONG *ct.DONGIA *(1 + ct.VAT / 100.0f);
+
+    int row = DATA_HD_Y0 + viTri;
+
+    // TOA DO COT
+    const int cols[] = {
+        LX + 41, // SL
+        LX + 47, // DG
+        LX + 58  // VAT
+    };
+
+    // MAX LEN
+    const int maxLen[] = {
+        5,
+        10,
+        5
+    };
+
+    // LOAD DU LIEU CU
+    string data[3];
+
+    data[0] = to_string(ct.SOLUONG);
+
+    {
+        char tmp[30];
+        sprintf(tmp, "%.2f", ct.DONGIA);
+        data[1] = tmp;
+    }
+
+    {
+        char tmp[30];
+        sprintf(tmp, "%.2f", ct.VAT);
+        data[2] = tmp;
+    }
+
+    int field = 0;
+
+    while (true){
+        // VE LAI DONG
+        SetColor(15, 11);
+        
+        // VE LAI |
+        gotoxy(LX + 40, row); printf("%c", 179);
+        gotoxy(LX + 46, row); printf("%c", 179);
+        gotoxy(LX + 57, row); printf("%c", 179);
+        gotoxy(LX + 63, row); printf("%c", 179);
+
+        gotoxy(cols[0], row);
+        printf("%-5s", data[0].c_str());
+
+        gotoxy(cols[1], row);
+        printf("%-10s", data[1].c_str());
+
+        gotoxy(cols[2], row);
+        printf("%-5s", data[2].c_str());
+
+        // CURSOR
+        gotoxy(cols[field] + data[field].length(), row);
+
+        showCursor();
+
+        // NHAN PHIM
+        int c = _getch();
+
+        // PHIM MO RONG
+        if (c == 224 || c == 0)
+        {
+            int c2 = _getch();
+
+            // LEFT
+            if (c2 == 75)
+            {
+                if (field > 0)
+                    field--;
+            }
+
+            // RIGHT
+            else if (c2 == 77)
+            {
+                if (field < 2)
+                    field++;
+            }
+
+            // DELETE
+            else if (c2 == 83)
+            {
+                if (!data[field].empty())
+                    data[field].pop_back();
+            }
+
+            continue;
+        }
+
+        // ESC -> HUY SUA
+        if (c == 27)
+        {
+            // TRA LAI GIA TRI CU
+            if (loai == 'X')
+                vt->SLTON -= ct.SOLUONG;
+            else
+                vt->SLTON += ct.SOLUONG;
+
+            trigiaHD += ct.SOLUONG *
+                        ct.DONGIA *
+                        (1 + ct.VAT / 100.0f);
+
+            hideCursor();
+
+            return false;
+        }
+
+        // BACKSPACE
+        if (c == 8){
+            if (!data[field].empty())
+                data[field].pop_back();
+
+            continue;
+        }
+
+        // ENTER -> LUU SUA
+        if (c == 13){
+            if (data[0].empty() || data[1].empty()){
+                SetColor(15, 12);
+
+                gotoxy(LX + 2, GY - 1);
+                printf("%-60s", "LOI: Khong duoc de trong!");
+
+                continue;
+            }
+
+            int sl = stoi(data[0]);
+            float dg = stof(data[1]);
+
+            float vat = 0;
+
+            if (!data[2].empty())
+                vat = stof(data[2]);
+
+            // KIEM TRA
+            const char *err = NULL;
+
+            if (sl <= 0){
+                err = "LOI: So luong phai > 0!";
+            }
+            else if (loai == 'X' && sl > vt->SLTON){
+                err = "LOI: Vuot qua ton kho!";
+            }
+            else if (dg <= 0){
+                err = "LOI: Don gia phai > 0!";
+            }
+            else if (vat < 0){
+                err = "LOI: VAT phai >= 0!";
+            }
+
+            // BAO LOI
+            if (err != NULL){
+                SetColor(15, 12);
+
+                gotoxy(LX + 2, GY - 1);
+                printf("%-60s", err);
+
+                continue;
+            }
+            else{
+            	gotoxy(LX + 2, GY - 1);
+                printf("%-60s", " ");
+			}
+
+            // CAP NHAT
+            ct.SOLUONG = sl;
+            ct.DONGIA  = dg;
+            ct.VAT     = vat;
+
+            // CAP NHAT TON
+            if (loai == 'X')
+                vt->SLTON -= sl;
+            else
+                vt->SLTON += sl;
+
+            // CAP NHAT TRI GIA
+            trigiaHD += sl * dg * (1 + vat / 100.0f);
+            hideCursor();
+
+            return true;
+        }
+
+        // NHAP SO
+        if (isdigit(c)){
+            if (data[field].length() < maxLen[field]){
+                data[field] += (char)c;
+            }
+        }
+
+        // NHAP DAU .
+        else if ((field == 1 || field == 2) && c == '.'){
+            if (data[field].find('.') == string::npos){
+                if (data[field].empty())
+                    data[field] = "0.";
+                else
+                    data[field] += '.';
+            }
+        }
+    }
+}
+
 void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
     char sohd[21] = "";
     date ngaylap = {0, 0, 0};
@@ -1826,7 +2171,7 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
                 int rowMoi = DATA_HD_Y0 + dsct.soluong;
     			SetColor(15, 11); // highlight dong moi
     			gotoxy(LX + 1, rowMoi);
-    			printf(" %4d%c %-10s%c %-20s%c %4s%c %9s%c %4s%c %12.2f",
+    			printf(" %4d%c %-10s%c %-20s%c %4s%c %9s%c %4.2f%c %12.2f",
 				    dsct.soluong + 1, (char)179,
 				    "", (char)179,
 				    "", (char)179,
@@ -1901,6 +2246,40 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
                     }
                 }
             }
+            else if(nut == 61) { // F3 - SUA CT
+
+			    if(dsct.soluong == 0)
+			        continue;
+			        
+				// tim vat tu
+			    PTRVATTU nodeVT = TimKiemVatTu(root, dsct.ds[viTriCT].MAVT);
+			
+			    if(nodeVT == NULL)
+			        continue;
+			
+			    // SUA CHI TIET
+			    bool kq = SuaCTHoaDon(dsct,viTriCT,loai,&nodeVT->data,trigiaHD);
+			
+			    // CAP NHAT LAI MAN HINH
+			    if(kq){
+			        capNhatMang(root, mangPhu, n);
+			
+			        veDsvt(mangPhu, n, viTriVT);
+			
+			        veBangCT(dsct, root, viTriCT);
+			
+			        SetColor(15, 10);
+			        gotoxy(LX + 2, GY - 1);
+			        printf("%-60s","=> SUA CHI TIET THANH CONG");
+			        Sleep(1200);
+					// XOA THONG BAO
+					gotoxy(LX + 2, GY - 1);
+					printf("%-60s", " ");
+			    }
+			    else{
+			        veBangCT(dsct, root, viTriCT);
+			    }
+			}
             else if(nut == 83){ // del CT dang highlight
                 if(dsct.soluong > 0){
                     XoaCTHD(dsct, loai, root, trigiaHD, viTriCT);
@@ -2975,7 +3354,7 @@ void veDongHD(int row, PTRHOADON p, NHANVIEN* nv, bool highlight, int stt){
         tongTienThucTe += (float)ct.SOLUONG * ct.DONGIA * (1.0f + (ct.VAT / 100.0f));
     }
 
-    printf(" %-4d%c %-10s%c %-11s%c %-4c%c %-22s%c %-12.0f",
+    printf(" %-4d%c %-10s%c %-11s%c %-4c%c %-22s%c %12.2f",
            stt, (char)179,
            p->data.SOHD, (char)179,
            ngayStr, (char)179,
@@ -3055,7 +3434,7 @@ void veBangInHD(){
     cout << (char)180;
     
     gotoxy(LX + 1, LY + 7);
-    printf(" %-4s%c %-10s%c %-20s%c %-4s%c %-9s%c %-4s%c %-12s",
+    printf(" %-4s%c %-10s%c %-20s%c %-4s%c %-9s%c %-5s%c %-12s",
            "STT",(char)179,"MA VT",(char)179,
            "TEN VAT TU",(char)179,"SL",(char)179,
            "DON GIA",(char)179,"VAT",(char)179,"TRI GIA");
@@ -3075,10 +3454,10 @@ void XemChiTietHD_PhanTrang(HOADON hd, PTRVATTU dsvt){
     int tongSoVT = hd.dscthd.soluong;
     int tongSoTrang = (tongSoVT - 1) / soDongTrenTrang + 1;
 
-    float tongTrigiaToanHD = 0;
+    float tongTrigiaToanHD = 0.0;
     for(int j = 0; j < tongSoVT; j++){
         CT_HOADON ct = hd.dscthd.ds[j];
-        tongTrigiaToanHD += (float)ct.SOLUONG * ct.DONGIA * (1.0f + ct.VAT / 100.0f);
+        tongTrigiaToanHD += (float)ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
     }
 
     while (true){
@@ -3095,20 +3474,22 @@ void XemChiTietHD_PhanTrang(HOADON hd, PTRVATTU dsvt){
         int dong = 0;
         for (int j = viTriBatDau; j < viTriKetThuc; j++) {
             CT_HOADON ct = hd.dscthd.ds[j];
-            float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100.0);
+            float trigia = ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100);
 
             PTRVATTU vtNode = TimKiemVatTu(dsvt, ct.MAVT); 
             char tenVTTam[50] = "Khong tim thay";
             if (vtNode != NULL) strcpy(tenVTTam, vtNode->data.TENVT);
 
             gotoxy(LX + 1, LY + 9 + dong);
-            printf(" %-4d%c %-10s%c %-20s%c %-4d%c %-9.0f%c %-4.0f%c %-12.0f",
+            printf(" %-4d%c %-10s%c %-20s%c %4d%c %9.2f%c %4.2f%c %12.2f",
                    j + 1, (char)179, ct.MAVT, (char)179, tenVTTam, (char)179,
                    ct.SOLUONG, (char)179, ct.DONGIA, (char)179, ct.VAT, (char)179, trigia);
             dong++;
         }
-        SetColor(15, 12);
-        gotoxy(LX + 37, LY + 25); printf("%-20.0f VND", tongTrigiaToanHD);
+        gotoxy(LX + 37, LY + 25);
+        cout << fixed << setprecision(2) << tongTrigiaToanHD << " VND";
+        // gotoxy(LX + 37, LY + 25); printf("%-20.0f VND", tongTrigiaToanHD);
+        
 
         SetColor(15, 0);
         gotoxy(1, GY); printf("%-100s", " ");
@@ -3323,7 +3704,7 @@ void XuLyThongKeHD(DS_NHANVIEN &dsnv){
                 
                 char hoTen[75];
                 sprintf(hoTen, "%s %s", nv->HO, nv->TEN);
-                printf(" %-4d%c %-10s%c %-11s%c %-4c%c %-22s%c %-12.0f",
+                printf(" %-4d%c %-10s%c %-11s%c %-4c%c %-22s%c %12.2f",
                        k + 1, (char)179, p->data.SOHD, (char)179, ngayStr, (char)179,
                        p->data.loai, (char)179, hoTen, (char)179, p->data.trigiaHD);
                 dong++;
