@@ -24,8 +24,8 @@ int main(){
     dsnv.soluong = 0;
     DocFileNhanVien(dsnv);
     
-    Undo_Stack undoStack;
-    Undo_StackNV undoStackNV; 
+    Undo_Stack undoStack; //vat tu
+    Undo_StackNV undoStackNV; // nhan vien
 
     while(true){
 		int chon = MenuChinh_UI(dsnv, dsvt);	
