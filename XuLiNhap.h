@@ -88,13 +88,14 @@ bool NhapNgayThangNam(int &day, int &month, int &year) {
     GetConsoleScreenBufferInfo(hCon, &csbi);
     int startX = csbi.dwCursorPosition.X;
     int startY = csbi.dwCursorPosition.Y;
-
+	gotoxy(startX, startY);
+    printf("%02d/%02d/%04d", day, month, year);
     //day
     while(true){
         // Hien thi mac dinh
 //        SetColor(15, 0);
-        gotoxy(startX, startY);
-        printf("%02d", day);
+//        gotoxy(startX, startY);
+//        printf("%02d", day);
         // Cho nhap
         gotoxy(startX, startY);
         showCursor();
@@ -148,8 +149,8 @@ bool NhapNgayThangNam(int &day, int &month, int &year) {
     int mY = csbi.dwCursorPosition.Y;
 
     while(true){
-    gotoxy(mX, mY);
-    printf("%02d", month);
+//    gotoxy(mX, mY);
+//    printf("%02d", month);
     gotoxy(mX, mY);
     showCursor();
     int m = 0, count = 0;
@@ -212,8 +213,8 @@ bool NhapNgayThangNam(int &day, int &month, int &year) {
 
     while(true){
 //        SetColor(15, 0);
-        gotoxy(yX, yY);
-        printf("%04d", year);
+//        gotoxy(yX, yY);
+//        printf("%04d", year);
         gotoxy(yX, yY);
         showCursor();
 
