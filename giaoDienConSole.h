@@ -3591,7 +3591,7 @@ void XuLyThongKeHD(DS_NHANVIEN &dsnv){
     while(true){
         gotoxy(SX + 3, SY + 6); SetColor(15, 0); printf("%-25s", " "); 
         gotoxy(SX + 3, SY + 6);
-        printf("%02d/%02d/%04d", ngayBD.day, ngayBD.month, ngayBD.year);
+//        printf("%02d/%02d/%04d", ngayBD.day, ngayBD.month, ngayBD.year);
         
         gotoxy(SX + 3, SY + 6);
         if (!NhapNgayThangNam(ngayBD.day, ngayBD.month, ngayBD.year)) return;
@@ -3607,7 +3607,7 @@ void XuLyThongKeHD(DS_NHANVIEN &dsnv){
     while(true){
         gotoxy(SX + 3, SY + 10); SetColor(15, 0); printf("%-25s", " "); 
         gotoxy(SX + 3, SY + 10);
-        printf("%02d/%02d/%04d", ngayKT.day, ngayKT.month, ngayKT.year);
+//        printf("%02d/%02d/%04d", ngayKT.day, ngayKT.month, ngayKT.year);
         
         gotoxy(SX + 3, SY + 10);
         if (!NhapNgayThangNam(ngayKT.day, ngayKT.month, ngayKT.year)) 
@@ -3741,9 +3741,145 @@ void XuLyThongKeHD(DS_NHANVIEN &dsnv){
     }
 }
 
+void XuLyTop10(DS_NHANVIEN &dsnv, PTRVATTU &root){
+    date ngayBD, ngayKT;
+    int d, m, y;
+    layNgayHienTai(d, m, y);
+    ngayBD = {d, m, y};
+    ngayKT = {d, m, y};
+    
+    while(true){
+        gotoxy(SX + 3, SY + 6); SetColor(15, 0); printf("%-25s", " "); 
+        gotoxy(SX + 3, SY + 6);
+//        printf("%02d/%02d/%04d", ngayKT.day, ngayKT.month, ngayKT.year);
+        if (!NhapNgayThangNam(ngayBD.day, ngayBD.month, ngayBD.year)) return;
+        
+        if(!KiemTraNgay(ngayBD.day, ngayBD.month, ngayBD.year)){
+            SetColor(15, 12); gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: Ngay bat dau khong hop le");
+            Sleep(1200); gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+            continue;
+        }
+        break; 
+    }
+
+    while(true){
+        gotoxy(SX + 3, SY + 10); SetColor(15, 0); printf("%-25s", " "); 
+        gotoxy(SX + 3, SY + 10);
+//        printf("%02d/%02d/%04d", ngayKT.day, ngayKT.month, ngayKT.year);
+        if (!NhapNgayThangNam(ngayKT.day, ngayKT.month, ngayKT.year)) return;
+        
+        if(!KiemTraNgay(ngayKT.day, ngayKT.month, ngayKT.year)){
+            SetColor(15, 12); gotoxy(LX + 2, GY - 1); printf("%-60s", "LOI: Ngay ket thuc khong hop le");
+            Sleep(1500); gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+            continue;
+        }
+        
+        if(SoSanhNgay(ngayBD, ngayKT) > 0){
+            SetColor(15, 12); gotoxy(LX + 2, GY - 1); 
+            printf("%-60s", "ERROR: Ngay bat dau khong duoc lon hon ngay ket thuc");
+            Sleep(1700); gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+            continue; 
+        }
+        break; 
+    }
+    
+    SetColor(15, 9);
+    gotoxy(LX + 11, LY + 3); printf("%02d/%02d/%04d", ngayBD.day, ngayBD.month, ngayBD.year);
+    gotoxy(LX + 52, LY + 3); printf("%02d/%02d/%04d", ngayKT.day, ngayKT.month, ngayKT.year);
+    
+    int soVT = DemSoVatTu(root);
+    if(soVT == 0){
+        SetColor(15, 12);
+        gotoxy(LX + 20, LY + 15); printf("CHUA CO VAT TU NAO TRONG HE THONG!");
+        _getch();
+        return;
+    }
+    
+    DoanhThuVT* dsTam = new DoanhThuVT[soVT];
+    int nTam = 0;
+    
+    for(int i = 0; i < dsnv.soluong; i++){
+        PTRHOADON p = dsnv.ds[i]->dshd;
+        while(p != NULL){
+            if(p->data.loai == 'X' && TrongKhoang(p->data.ngaylap, ngayBD, ngayKT)){
+                for(int j = 0; j < p->data.dscthd.soluong; j++){
+                    CT_HOADON ct = p->data.dscthd.ds[j];
+                    double tien = (double)ct.SOLUONG * ct.DONGIA * (1 + (double)ct.VAT / 100);
+                    PTRVATTU node = TimKiemVatTu(root, ct.MAVT);
+                    if(node == NULL) continue;
+                    
+                    int k;
+                    for(k = 0; k < nTam; k++)
+                        if(dsTam[k].nodeVT == node) break;
+                        
+                    if(k < nTam) dsTam[k].doanhthu += tien;
+                    else{
+                        dsTam[nTam].nodeVT = node;
+                        dsTam[nTam].doanhthu = tien;
+                        nTam++;
+                    }
+                }
+            }
+            p = p->next;
+        }
+    }
+    for(int i = 0; i < nTam - 1; i++)
+        for(int j = i + 1; j < nTam; j++)
+            if(dsTam[i].doanhthu < dsTam[j].doanhthu){
+                DoanhThuVT tmp = dsTam[i];
+                dsTam[i] = dsTam[j];
+                dsTam[j] = tmp;
+            }
+    SetColor(15, 9);
+    for(int r = 0; r < 15; r++){
+        gotoxy(LX + 1, LY + 9 + r);
+        printf("%-79s", " ");
+    }
+    
+    if(nTam == 0){
+        SetColor(15, 12);
+        gotoxy(LX + 15, LY + 15);
+        printf("KHONG CO DU LIEU DOANH THU TRONG KHOANG THOI GIAN NAY!");
+    } else {
+        int gioi_han = (nTam < 10) ? nTam : 10;
+        for(int i = 0; i < gioi_han; i++){
+            SetColor(15, 9);
+            gotoxy(LX + 1, LY + 9 + i);
+            printf(" %-4d%c %-10s%c %-30s%c %-15.0f",
+                   i+1, (char)179,
+                   dsTam[i].nodeVT->data.MAVT, (char)179,
+                   dsTam[i].nodeVT->data.TENVT, (char)179,
+                   dsTam[i].doanhthu);
+        }
+        if(nTam < 10){
+            SetColor(15, 12);
+            gotoxy(LX + 2, LY + 9 + nTam);
+            printf("(Co %d vat tu co doanh thu trong khoang thoi gian nay)", nTam);
+        }
+    }
+    delete[] dsTam; 
+    gotoxy(1, GY); printf("%-100s", " ");
+    SetColor(15, 0);
+    gotoxy(1, GY);
+    cout << "Nhan ESC de quay lai";
+    
+    while(true){
+        char c = _getch();
+        if(c == 27){
+            gotoxy(1, GY); printf("%-100s", " ");
+            SetColor(15, 0);
+            gotoxy(1, GY);
+            cout << "PgUp/PgDn: LEN XUONG | ENTER: CHON CHE DO | ESC: THOAT";
+            break;
+        }
+    }
+}
+
 void veBangTop10(){
     veTitle(LX, LY, LW, "TOP 10 VAT TU CO DOANH THU CAO NHAT");
     SetColor(15, 9);
+    gotoxy(LX + 2, LY + 3); cout << "TU NGAY: ";
+    gotoxy(LX + 42, LY + 3); cout << "DEN NGAY: ";
     gotoxy(LX, LY + 6); cout << (char)195;
     for(int i = 0; i < LW; i++) cout << (char)196;
     cout << (char)180;
@@ -3823,7 +3959,7 @@ void GiaoDienTKHD(DS_NHANVIEN &dsnv, PTRVATTU &root){
                 XuLyThongKeHD(dsnv);
             }
             else if(cheDoHienTai == 2){ 
-//                XuLyTop10(dsnv, root);
+                XuLyTop10(dsnv, root);
             }
             
             status = 1;
