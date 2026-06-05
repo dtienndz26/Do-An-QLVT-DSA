@@ -1633,7 +1633,8 @@ bool NhapCTVaoHD(DS_CT_HOADON &dsct,  char loai, PTRVATTU root, float &trigiaHD,
 		gotoxy(LX + 46, rowMoi); printf("%c", 179);
 		gotoxy(LX + 57, rowMoi); printf("%c", 179);
 		gotoxy(LX + 63, rowMoi); printf("%c", 179);
-
+        
+		SetColor(15, 11);
         gotoxy(cols[0], rowMoi);
         printf("%-5s", data[0].c_str());
 
@@ -1642,6 +1643,22 @@ bool NhapCTVaoHD(DS_CT_HOADON &dsct,  char loai, PTRVATTU root, float &trigiaHD,
 
         gotoxy(cols[2], rowMoi);
         printf("%-4s", data[2].c_str());
+        
+        if (!data[0].empty()) {
+		    int tam = stoi(data[0]);
+		    if (loai == 'X' && tam > vtChon->SLTON) {
+		        SetColor(15, 12);
+		        gotoxy(LX + 2, GY - 1);
+		        printf("%-60s", "LOI: Vuot qua so luong ton!");
+		        data[0] = to_string(vtChon->SLTON);
+		        Sleep(2000);
+		        gotoxy(LX + 2, GY - 1);
+		        printf("%-60s", " ");
+		        SetColor(15, 11);
+		        gotoxy(cols[0], rowMoi);
+		        printf("%-5s", data[0].c_str());
+		    }
+		}
 
         // DAT CURSOR O CUOI FIELD
         gotoxy(cols[field] + data[field].length(), rowMoi);
@@ -3845,7 +3862,7 @@ void XuLyTop10(DS_NHANVIEN &dsnv, PTRVATTU &root){
         for(int i = 0; i < gioi_han; i++){
             SetColor(15, 9);
             gotoxy(LX + 1, LY + 9 + i);
-            printf(" %-4d%c %-10s%c %-30s%c %-15.0f",
+            printf(" %-4d%c %-10s%c %-30s%c %15.2f",
                    i+1, (char)179,
                    dsTam[i].nodeVT->data.MAVT, (char)179,
                    dsTam[i].nodeVT->data.TENVT, (char)179,
