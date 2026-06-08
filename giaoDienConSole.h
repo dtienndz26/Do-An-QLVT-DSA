@@ -7,6 +7,7 @@
 #include "XuLiNhan_Vien.h"
 #include "VATTU_undo.h"
 #include "NHANVIEN_undo.h"
+#include "HOADON_undo.h"
 
 using namespace std;
 //0 den
@@ -1103,10 +1104,15 @@ void veLayOutLapHD(){
     gotoxy(TX + 2, TY + 5); cout << "NGAY LAP :";
     gotoxy(TX + 2, TY + 7); cout << "LOAI     :";
     
-    gotoxy(1, GY); printf("%-100s", " ");
-    SetColor(15, 0);
-    gotoxy(1, GY);
-    printf(" <%c%c> : Di chuyen | Enter: Chon | F2: THEM VT | F3: SUA VT | DEL: XOA VT | F10: LUU HD | ESC: HUY", 24, 25); 
+    gotoxy(1, GY - 1); printf("%-100s", " ");
+	gotoxy(1, GY);     printf("%-100s", " ");
+	
+	SetColor(15, 0);
+	gotoxy(1, GY - 1);
+	printf(" <%c%c> : Di chuyen", 24, 25);
+	
+	gotoxy(1, GY);
+	printf(" F2: THEM VT | F3: SUA VT | DEL: XOA VT | F5: UNDO | F10: LUU HD | Enter: Chon | ESC: HUY");  
     // cout << "<-%c%c->: Di chuyen | Enter: Chon | F2: THEM VT | DEL: XOA VT | F10: LUU HD | ESC: HUY";
 }
 
@@ -2130,6 +2136,7 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
     int n = 0;
     PTRVATTU* mangPhu = NULL;
     capNhatMang(root, mangPhu, n);
+    Undo_StackHD undoHD; 
 
     veLayOutLapHD();
 //nhap tt
@@ -2255,12 +2262,32 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
 				    }
 				}
                 if(vtChon != NULL) {
-                    if(NhapCTVaoHD(dsct, loai, root, trigiaHD, vtChon)) {
-                        viTriCT = dsct.soluong - 1; // focus vao dong vua them
-                        capNhatMang(root, mangPhu, n); // cap nhat SLTON moi nhat
-                        veDsvt(mangPhu, n, viTriVT);
-                        veBangCT(dsct, root, viTriCT);
-                    }
+                	//ban dau chua undo
+//                    if(NhapCTVaoHD(dsct, loai, root, trigiaHD, vtChon)) {
+//                        viTriCT = dsct.soluong - 1; // focus vao dong vua them
+//                        capNhatMang(root, mangPhu, n); // cap nhat SLTON moi nhat
+//                        veDsvt(mangPhu, n, viTriVT);
+//                        veBangCT(dsct, root, viTriCT);
+//                    }
+					
+					//code undo
+					UndoDataHD u;
+				    u.type = THEM;
+				    strcpy(u.data.MAVT, vtChon->MAVT);  // chi can MAVT de undo
+				    u.data.SOLUONG = 0; // chua biet, cap nhat sau
+				    undoHD.push(u);
+				
+				    if(NhapCTVaoHD(dsct, loai, root, trigiaHD, vtChon)) {
+				        // cap nhat lai snapshot voi du lieu thuc te vua nhap
+				        undoHD.top().data = dsct.ds[dsct.soluong - 1];
+				        viTriCT = dsct.soluong - 1;
+				        capNhatMang(root, mangPhu, n);
+				        veDsvt(mangPhu, n, viTriVT);
+				        veBangCT(dsct, root, viTriCT);
+				    } 
+					else {
+				        undoHD.pop(); // nguoi dung ESC khoi nhap, huy snapshot
+				    }
                 }
             }
             else if(nut == 61) { // F3 - SUA CT
@@ -2273,8 +2300,15 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
 			
 			    if(nodeVT == NULL)
 			        continue;
-			
-			    // SUA CHI TIET
+				
+				//undo
+				// push trang thai CT truoc khi sua
+			    UndoDataHD u;
+			    u.type = SUA;
+			    u.data = dsct.ds[viTriCT];   // <-- luu nguyen CT cu
+			    undoHD.push(u);
+			    
+				// SUA CHI TIET
 			    bool kq = SuaCTHoaDon(dsct,viTriCT,loai,&nodeVT->data,trigiaHD);
 			
 			    // CAP NHAT LAI MAN HINH
@@ -2294,16 +2328,31 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
 					printf("%-60s", " ");
 			    }
 			    else{
+			    	undoHD.pop(); // nguoi dung ESC, huy
 			        veBangCT(dsct, root, viTriCT);
 			    }
 			}
             else if(nut == 83){ // del CT dang highlight
                 if(dsct.soluong > 0){
-                    XoaCTHD(dsct, loai, root, trigiaHD, viTriCT);
-        			capNhatMang(root, mangPhu, n); // cap nhat slt moi
-        			veDsvt(mangPhu, n, viTriVT);  
-        			veBangCT(dsct, root, viTriCT);
-                }
+//                  XoaCTHD(dsct, loai, root, trigiaHD, viTriCT);
+//        			capNhatMang(root, mangPhu, n); // cap nhat slt moi
+//        			veDsvt(mangPhu, n, viTriVT);  
+//        			veBangCT(dsct, root, viTriCT);
+
+					// push truoc khi xoa
+			        UndoDataHD u;
+			        u.type = XOA;
+			        u.data = dsct.ds[viTriCT];   // <-- luu nguyen CT truoc khi mat
+			        undoHD.push(u);
+			
+			        int slTruoc = dsct.soluong;
+			        XoaCTHD(dsct, loai, root, trigiaHD, viTriCT);
+			        if(dsct.soluong == slTruoc) undoHD.pop(); // nguoi dung chon NO/ESC, huy
+                	
+					capNhatMang(root, mangPhu, n);
+			        veDsvt(mangPhu, n, viTriVT);
+			        veBangCT(dsct, root, viTriCT);
+				}
             }
             else if(nut == 68) { // F10 - Luu HD
                 if(dsct.soluong == 0) {
@@ -2337,6 +2386,88 @@ void GiaoDienLapHD(DS_NHANVIEN &dsnv, PTRVATTU &root, NHANVIEN* nv){
                 if(mangPhu != NULL) delete[] mangPhu;
                 return;
             }
+            else if(nut == 63) { // F5 - UNDO
+			    if(!undoHD.empty()) {
+			        UndoDataHD u = undoHD.top();
+			        undoHD.pop();
+			
+			        if(u.type == THEM) {
+			            // undo them = xoa CT cuoi (chinh la CT vua them)
+			            // tim vi tri CT do trong dsct
+			            int viTri = -1;
+			            for(int i = 0; i < dsct.soluong; i++) {
+			                if(strcmp(dsct.ds[i].MAVT, u.data.MAVT) == 0 ) {
+			                    viTri = i; break;
+			                }
+			            }
+			            if(viTri >= 0) {
+					        CT_HOADON &ct = dsct.ds[viTri];
+					        PTRVATTU node = TimKiemVatTu(root, ct.MAVT);
+					        if(node != NULL) {
+					            // NhapCTVaoHD: Nhap thi SLTON += SL, Xuat thi SLTON -= SL
+					            // Undo nguoc lai:
+					            if(loai == 'N') node->data.SLTON -= ct.SOLUONG;  // <-- sua lai
+					            else            node->data.SLTON += ct.SOLUONG;  // <-- sua lai
+					        }
+					        trigiaHD -= ct.SOLUONG * ct.DONGIA * (1 + ct.VAT / 100.0f);
+					        for(int i = viTri; i < dsct.soluong - 1; i++)
+					            dsct.ds[i] = dsct.ds[i + 1];
+					        dsct.soluong--;
+					        if(viTriCT >= dsct.soluong && dsct.soluong > 0)
+					            viTriCT = dsct.soluong - 1;
+					        if(dsct.soluong == 0) viTriCT = 0;
+					    }
+			        }
+			        else if(u.type == XOA) {
+			            // undo xoa = them lai CT cu
+//			            PTRVATTU node = TimKiemVatTu(root, u.data.MAVT);
+//			            if(node != NULL) {
+//			                if(loai == 'X') node->data.SLTON -= u.data.SOLUONG;
+//			                else            node->data.SLTON += u.data.SOLUONG;
+//			            }
+			            trigiaHD += u.data.SOLUONG * u.data.DONGIA * (1 + u.data.VAT / 100.0f);
+			            dsct.ds[dsct.soluong++] = u.data;
+			            viTriCT = dsct.soluong - 1;
+			        }
+			        else if(u.type == SUA) {
+			            // undo sua = ghi de lai CT cu vao dung vi tri
+			            int viTri = -1;
+			            for(int i = 0; i < dsct.soluong; i++) {
+			                if(strcmp(dsct.ds[i].MAVT, u.data.MAVT) == 0) {
+			                    viTri = i; break;
+			                }
+			            }
+			            if(viTri >= 0) {
+			                CT_HOADON &ctHienTai = dsct.ds[viTri];
+			                PTRVATTU node = TimKiemVatTu(root, u.data.MAVT);
+			                if(node != NULL) {
+			                    // hoan tra trang thai SLTON ve truoc khi sua
+			                    if(loai == 'X') node->data.SLTON += ctHienTai.SOLUONG;
+			                    else            node->data.SLTON -= ctHienTai.SOLUONG;
+			                    if(loai == 'X') node->data.SLTON -= u.data.SOLUONG;
+			                    else            node->data.SLTON += u.data.SOLUONG;
+			                }
+			                trigiaHD -= ctHienTai.SOLUONG * ctHienTai.DONGIA * (1 + ctHienTai.VAT / 100.0f);
+			                trigiaHD += u.data.SOLUONG * u.data.DONGIA * (1 + u.data.VAT / 100.0f);
+			                ctHienTai = u.data;
+			                viTriCT = viTri;
+			            }
+			        }
+			
+			        capNhatMang(root, mangPhu, n);
+			        veDsvt(mangPhu, n, viTriVT);
+			        veBangCT(dsct, root, viTriCT);
+			        SetColor(15, 10);
+			        gotoxy(LX + 2, GY - 1); printf("=> UNDO THANH CONG");
+			        Sleep(1200);
+			        gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+			    } else {
+			        SetColor(15, 12);
+			        gotoxy(LX + 2, GY - 1); printf("Khong co gi de undo!");
+			        Sleep(1200);
+			        gotoxy(LX + 2, GY - 1); printf("%-60s", " ");
+			    }
+			}
         }
         else if(nut == 27){ // ESC - huy toan bo HD
             // Rollback tat ca SLTON da thay doi
