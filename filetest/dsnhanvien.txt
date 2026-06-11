@@ -1,4 +1,4 @@
-12
+36
 DCCN452 | Vo Ngoc Nhan | Anh | Nu | 0
 DCCN142 | Vo Truc Mai | Anh | Nu | 3
   HD002 | 15/4/2026 | X | 259200 | 1
@@ -25,3 +25,80 @@ DCCN067 | Thieu Le Anh | Quy | Nam | 0
 DCCN043 | Nguyen Truc Nhu | Quynh | Nu | 0
 DCCN120 | Tran Minh | Tuan | Nam | 0
 DCCN021 | Tran Thao | Vy | Nu | 0
+DCCN188 | Le Hoang | Minh | Nam | 2
+  HD011 | 3/3/2026 | N | 720000 | 2
+    VT0301 | 2 | 320000 | 10
+    VT0302 | 1 | 180000 | 8
+  HD012 | 7/4/2026 | X | 350000 | 1
+    VT0310 | 1 | 275000 | 7
+DCCN209 | Bui Thi Kim | Ngan | Nu | 1
+  HD015 | 20/5/2026 | N | 600000 | 1
+    VT0306 | 3 | 200000 | 10
+DCCN312 | Ho Quoc | Khanh | Nam | 0
+DCCN411 | Nguyen Thi | Lan | Nu | 2
+  HD021 | 1/2/2026 | X | 960000 | 2
+    VT0303 | 15 | 62000 | 8
+    VT0309 | 2 | 500000 | 6
+  HD022 | 14/3/2026 | N | 430000 | 1
+    VT0308 | 5 | 88000 | 5
+DCCN376 | Truong Van | Duc | Nam | 1
+  HD030 | 5/6/2026 | N | 1200000 | 3
+    VT0304 | 10 | 90000 | 9
+    VT0407 | 5 | 900 | 3
+    VT0409 | 4 | 185000 | 10
+DCCN093 | Do Thi Huong | Giang | Nu | 0
+DCCN227 | Cao Viet | Hung | Nam | 3
+  HD041 | 22/1/2026 | X | 840000 | 2
+    VT0401 | 2 | 600000 | 10
+    VT0408 | 3 | 650 | 2
+  HD042 | 8/2/2026 | N | 504000 | 1
+    VT0402 | 3 | 150000 | 7
+  HD043 | 19/4/2026 | X | 240000 | 2
+    VT0403 | 1 | 120000 | 9
+    VT0410 | 2 | 420 | 1
+DCCN158 | Ly Thanh | Thao | Nu | 0
+DCCN491 | Dang Hoai | Nam | Nam | 1
+  HD055 | 30/3/2026 | N | 880000 | 2
+    VT0304 | 8 | 90000 | 10
+    VT0405 | 1 | 340000 | 8
+DCCN335 | Vo Xuan | Truong | Nam | 0
+DCCN278 | Phan Thi | Hoa | Nu | 2
+  HD061 | 11/1/2026 | X | 1050000 | 2
+    VT0307 | 3 | 310000 | 7
+    VT0406 | 1 | 430000 | 9
+  HD062 | 2/5/2026 | N | 320000 | 1
+    VT0305 | 2 | 145000 | 5
+DCCN503 | Ngo Bao | Chau | Nu | 0
+DCCN614 | Trinh Ngoc | Bich | Nu | 1
+  HD071 | 6/3/2026 | N | 640000 | 2
+    VT0401 | 1 | 600000 | 9
+    VT0408 | 1 | 650 | 4
+DCCN722 | Nguyen Minh | Khoa | Nam | 0
+DCCN835 | Hoang Thi | Thu | Nu | 2
+  HD081 | 14/2/2026 | X | 1560000 | 2
+    VT0094 | 1 | 105000 | 10
+    VT0301 | 3 | 320000 | 9
+  HD082 | 9/5/2026 | N | 870000 | 1
+    VT0218 | 10 | 88000 | 8
+DCCN290 | Tran Quang | Vinh | Nam | 0
+DCCN103 | Le Bich | Phuong | Nu | 1
+  HD091 | 25/4/2026 | N | 420000 | 2
+    VT0309 | 1 | 500000 | 6
+    VT0043 | 20 | 3000 | 5
+DCCN467 | Vu Thanh | Liem | Nam | 0
+DCCN558 | Doan Thi | Thuy | Nu | 0
+DCCN381 | Nguyen Van | Tai | Nam | 3
+  HD101 | 18/1/2026 | X | 750000 | 2
+    VT0130 | 10 | 35000 | 7
+    VT0404 | 2 | 210000 | 9
+  HD102 | 11/3/2026 | N | 900000 | 1
+    VT0405 | 2 | 340000 | 10
+  HD103 | 28/5/2026 | X | 630000 | 1
+    VT0406 | 1 | 430000 | 8
+DCCN496 | Bui Xuan | Long | Nam | 0
+DCCN719 | Tran Ngoc | Han | Nu | 1
+  HD111 | 4/4/2026 | N | 480000 | 2
+    VT0302 | 2 | 180000 | 8
+    VT0410 | 3 | 420 | 3
+DCCN233 | Pham Thi | Loan | Nu | 0
+DCCN844 | Do Quoc | Bao | Nam | 0
