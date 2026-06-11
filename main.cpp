@@ -8,7 +8,7 @@
 #include "VATTU_undo.h"
 #include "NHANVIEN_undo.h"
 
-//134
+//1222
 
 int main(){
     system("mode con cols=140  lines=35");
