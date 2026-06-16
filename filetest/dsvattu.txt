@@ -1,4 +1,4 @@
-10
+30
 VT0074 | Op Lung Marvell | Cai | 205
 VT0043 | But Bi Thien Long | Cai | 120
 VT1002 | Quat Mini Tich Dien | Cai | 100
@@ -9,3 +9,23 @@ VT099 | Chuot May Tinh | Cai | 801
 VT1010 | Giay Da Banh | Doi | 55
 VT1005 | Sac Du Phong Pisen | Cai | 250
 VT2021 | Vo 200 trang | Cai | 104
+VT0301 | Tai Nghe Sony | Cai | 320
+VT0302 | Ban Phim Co | Cai | 180
+VT0303 | Man Hinh Samsung 24in | Cai | 62
+VT0304 | Dien Thoai Xiaomi | Cai | 90
+VT0305 | Balo Laptop Samsonite | Cai | 145
+VT0306 | Nuoc Hoa Chanel | Chai | 200
+VT0307 | Kinh Mat Rayban | Cai | 310
+VT0308 | Dong Ho Casio | Cai | 88
+VT0309 | Sach Giao Trinh CTDL | Quyen | 500
+VT0310 | Den Ban LED | Cai | 275
+VT0401 | Ao Thun Uniqlo | Cai | 600
+VT0402 | Quan Jean Levi | Cai | 150
+VT0403 | Giay The Thao Adidas | Doi | 120
+VT0404 | Mu Bao Hiem Ace | Cai | 210
+VT0405 | Binh Nuoc Giu Nhiet | Cai | 340
+VT0406 | Cuc Sac Nhanh Anker | Cai | 430
+VT0407 | Cap USB-C | Cai | 900
+VT0408 | Hop But | Cai | 650
+VT0409 | The Nho Sandisk 64GB | Cai | 185
+VT0410 | Pad Chuot Logitech | Cai | 420

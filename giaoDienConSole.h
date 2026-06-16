@@ -203,28 +203,42 @@ bool chuaKyTu(const char* chuoi, const char* keyword){
 int locVaVeDanhSachVT(PTRVATTU* mangPhu, int n, char* keyword, int viTriBang, VATTU* &vtDangChon){
     vtDangChon = NULL;
     int count = 0;
+
+    int start = (viTriBang / PAGE_SZ) * PAGE_SZ;
+    int end = start + PAGE_SZ;
+    int dong = 0;
+
     for(int i = 0; i < n; i++){
-        bool khop = (strlen(keyword) == 0) || chuaKyTu(mangPhu[i]->data.TENVT, keyword) || chuaKyTu(mangPhu[i]->data.MAVT, keyword);
+        bool khop = (strlen(keyword) == 0)
+            || chuaKyTu(mangPhu[i]->data.TENVT, keyword)
+            || chuaKyTu(mangPhu[i]->data.MAVT, keyword);
+
         if(khop){
-            if(count < PAGE_SZ){
-                veDongVatTu(count, mangPhu[i]->data, count == viTriBang, count + 1);
+            if(count >= start && count < end){
+                veDongVatTu(dong, mangPhu[i]->data, count == viTriBang, count + 1);
+
                 if(count == viTriBang)
                     vtDangChon = &mangPhu[i]->data;
-                count++;
-            }else{
-            	count++;
-			}
+
+                dong++;
+            }
+
+            count++;
         }
     }
+
     SetColor(15, 9);
-    for(int i = count; i < PAGE_SZ; i++){
+    for(int i = dong; i < PAGE_SZ; i++){
         gotoxy(LX + 1, DATA_Y0 + i);
         for(int j = 0; j < LW; j++) cout << " ";
     }
+
     if(count == 0){
         SetColor(15, 12);
-        gotoxy(LX + 18, DATA_Y0 + 4); cout << "KHONG TIM THAY VAT TU PHU HOP";
+        gotoxy(LX + 18, DATA_Y0 + 4);
+        cout << "KHONG TIM THAY VAT TU PHU HOP";
     }
+
     return count;
 }
 
@@ -717,11 +731,25 @@ void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATT
 		    u.data = *vtDangChon;   
 		    undoStack.push(u);
             // Luu
+            char maDangSua[11];
+            strcpy(maDangSua, vtDangChon->MAVT);
+            
             strcpy(vtDangChon->TENVT, tenMoi);
             strcpy(vtDangChon->DVT, dvtMoi);
-            VATTU* vtTam = NULL;
-            locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
-            infoVT(vtDangChon);
+            SapXepMangTheoTen(mangPhu, n);
+            searchStr[0] = '\0';
+			viTriBang = 0;
+			
+			for(int i = 0; i < n; i++){
+			    if(strcmp(mangPhu[i]->data.MAVT, maDangSua) == 0){
+			        viTriBang = i;
+			        break;
+			    }
+			}
+			
+			VATTU* vtTam = NULL;
+			locVaVeDanhSachVT(mangPhu, n, searchStr, viTriBang, vtTam);
+			infoVT(vtTam);
             SetColor(15, 10);
             gotoxy(SX + 2, SY + 12); cout << "=> SUA THANH CONG";
             Sleep(800);
