@@ -32,7 +32,7 @@ const int DATA_Y0 = LY + 7; //dong dau tien cua data
 // khi lap hd, data bat dau tu LY+7
 const int DATA_HD_Y0 = LY + 9;
 const int PAGE_SZ = 20; 
-const int PAGE_HD = 18; 
+const int PAGE_HD = 17; 
 
 //toa do tim kiem
 const int SEARCH_X = 13;
