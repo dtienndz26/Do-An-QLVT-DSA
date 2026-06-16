@@ -31,7 +31,8 @@ const int MSG_Y  = LY + LH; //tbao loi, nam cuoi ds
 const int DATA_Y0 = LY + 7; //dong dau tien cua data
 // khi lap hd, data bat dau tu LY+7
 const int DATA_HD_Y0 = LY + 9;
-const int PAGE_SZ = 15; 
+const int PAGE_SZ = 20; 
+const int PAGE_HD = 18; 
 
 //toa do tim kiem
 const int SEARCH_X = 13;
@@ -782,44 +783,48 @@ void XuLySuaVT(PTRVATTU* &mangPhu, int &n, char* searchStr, int &viTriBang, VATT
 void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
     const int TX2 = 0, TY2 = 0, TW2 = 118, TH2 = 27;
     const int DATA_Y = TY2 + 5;
-    const int PAGE2  = 18;
+    const int PAGE2  = 20;
     
     int trang = 0;
     int tongTrang = (n == 0) ? 1 : (n + PAGE2 - 1) / PAGE2;
     char canhBao[60] = "";
+	
+	system("cls");
+	drawBox(TX2, TY2, TW2, TH2);
+	SetColor(15, 12);
+	gotoxy(TX2 + (TW2 - 30) / 2, TY2 + 2);
+	cout << "[ DANH SACH VAT TU TON KHO ]";
+	
+	
+	
+	SetColor(15, 12);
+	gotoxy(TX2 + 1, TY2 + 4);
+	printf(" %-4s %c %-12s %c %-45s %c %-10s %c %-8s",
+	       "STT",(char)179,"MA VAT TU",(char)179,
+	       "TEN VAT TU",(char)179,"DVT",(char)179,"SL TON");
+	gotoxy(TX2, TY2 + 5); cout << (char)195;
+	
+	for(int i=0;i<TW2;i++) cout<<(char)196; cout<<(char)180;
+	
+	SetColor(15,12);
+	gotoxy(TX2, TY2 + TH2 - 1); cout<<(char)195;
+	for(int i=0;i<TW2;i++) cout<<(char)196; cout<<(char)180;
+	
+	SetColor(9,15); gotoxy(0,GY); printf("%-140s"," ");
+	gotoxy(1,GY); cout<<" [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
+	SetColor(15,9);
+	
+	
 
     while (true) {
-	    // ===== CH? V? L?I KHI C?N =====
-	    system("cls");
-	    drawBox(TX2, TY2, TW2, TH2);
-	
-	    SetColor(15, 12);
-	    int tieuDeX = TX2 + (TW2 - 30) / 2;
-	    gotoxy(tieuDeX, TY2 + 1);
-	    cout << "[ DANH SACH VAT TU TON KHO ]";
-	
-	    SetColor(15, 8);
-	    gotoxy(TX2 + 2, TY2 + 2);
-	    printf("Tong: %d vat tu", n);
-	
-	    char strTrang[30];
-	    sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
-	    gotoxy(TX2 + TW2 - (int)strlen(strTrang), TY2 + 2);
-	    cout << strTrang;
-	
-	    SetColor(15, 12);
-	    gotoxy(TX2 + 1, TY2 + 3);
-	    printf(" %-4s %c %-12s %c %-45s %c %-10s %c %-8s",
-	           "STT",       (char)179,
-	           "MA VAT TU", (char)179,
-	           "TEN VAT TU",(char)179,
-	           "DVT",       (char)179,
-	           "SL TON");
-	
-	    gotoxy(TX2, TY2 + 4);
-	    cout << (char)195;
-	    for (int i = 0; i < TW2; i++) cout << (char)196;
-	    cout << (char)180;
+		
+		SetColor(15, 8);
+		gotoxy(TX2 + 2, TY2 + 2);
+		printf("Tong: %d vat tu", n);
+		char strTrang[30];
+		sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
+		gotoxy(TX2 + TW2 - (int)strlen(strTrang) -2 , TY2 + 2);
+		printf("%-15s", strTrang);
 	
 	    int batDau = trang * PAGE2;
 	    int ketThuc = batDau + PAGE2;
@@ -843,30 +848,30 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 	        printf("%-118s", " ");
 	    }
 	
-	    SetColor(15, 12);
-	    gotoxy(TX2, TY2 + TH2 - 1);
-	    cout << (char)195;
-	    for (int i = 0; i < TW2; i++) cout << (char)196;
-	    cout << (char)180;
+//	    SetColor(15, 12);
+//	    gotoxy(TX2, TY2 + TH2 - 1);
+//	    cout << (char)195;
+//	    for (int i = 0; i < TW2; i++) cout << (char)196;
+//	    cout << (char)180;
 	
 	    int tongSL = 0;
 	    for (int i = batDau; i < ketThuc; i++)
 	        tongSL += mangPhu[i]->data.SLTON;
 	
 	    SetColor(15, 8);
-	    gotoxy(TX2 + 2, TY2 + TH2);
+	    gotoxy(TX2 + 2, TY2 + TH2-1);
 	    printf("Tong SL ton (trang nay): %d", tongSL);
 	
-	    // Xoa vung canh bao
-	    gotoxy(TX2 + 45, TY2 + TH2);
-	    printf("%-50s", " ");
-	
-	    SetColor(9, 15);
-	    gotoxy(0, GY);
-	    printf("%-140s", " ");
-	    gotoxy(1, GY);
-	    cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
-	    SetColor(15, 9);
+//	    // Xoa vung canh bao
+//	    gotoxy(TX2 + 45, TY2 + TH2);
+//	    printf("%-50s", " ");
+//	
+//	    SetColor(9, 15);
+//	    gotoxy(0, GY);
+//	    printf("%-140s", " ");
+//	    gotoxy(1, GY);
+//	    cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
+//	    SetColor(15, 9);
 	
 	    while (true) {
 	        hideCursor();
@@ -936,6 +941,8 @@ void GiaoDienInDSVatTu(PTRVATTU* mangPhu, int n) {
 	    }
 	}
 }
+
+
 
 void GiaoDienVatTu(PTRVATTU &root, DS_NHANVIEN &dsnv, Undo_Stack &undoStack){
     int n = 0;
@@ -2566,8 +2573,8 @@ int locVaVeDanhSachNV(DS_NHANVIEN &dsnv, char* keyword, int viTriBang, NHANVIEN*
     nvDangChon = NULL;
     int count = 0;
     
-    int start = (viTriBang / PAGE_SZ) * PAGE_SZ;
-    int end = start + PAGE_SZ;
+    int start = (viTriBang / PAGE_SZ ) * PAGE_SZ;
+    int end = start + PAGE_SZ ;
     int dong = 0;
     
     for(int i = 0; i < dsnv.soluong; i++){
@@ -2588,7 +2595,7 @@ int locVaVeDanhSachNV(DS_NHANVIEN &dsnv, char* keyword, int viTriBang, NHANVIEN*
     }
     
     SetColor(15, 9);
-    for(int i = dong; i < PAGE_SZ; i++){
+    for(int i = dong; i < PAGE_SZ ; i++){
         gotoxy(LX + 1, DATA_Y0 + i);
         for(int j = 0; j < LW; j++) cout << " ";
     }
@@ -3161,42 +3168,56 @@ void XuLyXoaNV(DS_NHANVIEN &dsnv, NHANVIEN* nvDangChon, char* searchStr, int &vi
 void GiaoDienInDSNhanVien(DS_NHANVIEN &dsnv) {
     const int TX2 = 0, TY2 = 0, TW2 = 118, TH2 = 27;
     const int DATA_Y = TY2 + 5;
-    const int PAGE2  = 18;
+    const int PAGE2  = 20;
     
     int trang = 0;
     int tongTrang = (dsnv.soluong == 0) ? 1 : (dsnv.soluong + PAGE2 - 1) / PAGE2;
 
+	system("cls");
+    drawBox(TX2, TY2, TW2, TH2);
+
+    SetColor(15, 12);
+    int tieuDeX = TX2 + (TW2 - 30) / 2;
+    gotoxy(tieuDeX, TY2 + 1);
+    cout << "[ DANH SACH NHAN VIEN ]";
+
+    SetColor(15, 8);
+    gotoxy(TX2 + 2, TY2 + 2);
+    printf("Tong: %d nhan vien", dsnv.soluong);
+    
+    SetColor(15, 12);
+    gotoxy(TX2 + 1, TY2 + 4);
+    printf(" %-4s %c %-12s %c %-35s %c %-18s %c %-5s",
+           "STT",      (char)179,
+           "MA NV",    (char)179,
+           "HO",       (char)179,
+           "TEN NV",   (char)179,
+           "PHAI");
+
+    gotoxy(TX2, TY2 + 5);
+    cout << (char)195;
+    for (int i = 0; i < TW2; i++) cout << (char)196;
+    cout << (char)180;
+    
+    SetColor(15, 12);
+    gotoxy(TX2, TY2 + TH2 - 1);
+    cout << (char)195;
+    for (int i = 0; i < TW2; i++) cout << (char)196;
+    cout << (char)180;
+
+    SetColor(9, 15);
+    gotoxy(0, GY);
+    printf("%-140s", " ");
+    gotoxy(1, GY);
+    cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
+    SetColor(15, 9);
+        
     while (true) {
-        system("cls");
-        drawBox(TX2, TY2, TW2, TH2);
-
-        SetColor(15, 12);
-        int tieuDeX = TX2 + (TW2 - 30) / 2;
-        gotoxy(tieuDeX, TY2 + 1);
-        cout << "[ DANH SACH NHAN VIEN ]";
-
-        SetColor(15, 8);
-        gotoxy(TX2 + 2, TY2 + 2);
-        printf("Tong: %d nhan vien", dsnv.soluong);
 
         char strTrang[30];
         sprintf(strTrang, "Trang %d / %d", trang + 1, tongTrang);
         gotoxy(TX2 + TW2 - (int)strlen(strTrang), TY2 + 2);
         cout << strTrang;
-
-        SetColor(15, 12);
-        gotoxy(TX2 + 1, TY2 + 3);
-        printf(" %-4s %c %-12s %c %-35s %c %-18s %c %-5s",
-               "STT",      (char)179,
-               "MA NV",    (char)179,
-               "HO",       (char)179,
-               "TEN NV",   (char)179,
-               "PHAI");
-
-        gotoxy(TX2, TY2 + 4);
-        cout << (char)195;
-        for (int i = 0; i < TW2; i++) cout << (char)196;
-        cout << (char)180;
 
         int batDau = trang * PAGE2;
         int ketThuc = batDau + PAGE2;
@@ -3219,19 +3240,6 @@ void GiaoDienInDSNhanVien(DS_NHANVIEN &dsnv) {
             gotoxy(TX2 + 1, DATA_Y + i);
             printf("%-118s", " ");
         }
-
-        SetColor(15, 12);
-        gotoxy(TX2, TY2 + TH2 - 1);
-        cout << (char)195;
-        for (int i = 0; i < TW2; i++) cout << (char)196;
-        cout << (char)180;
-
-        SetColor(9, 15);
-        gotoxy(0, GY);
-        printf("%-140s", " ");
-        gotoxy(1, GY);
-        cout << " [<] Trang truoc  [>] Trang sau  [ESC] Quay lai";
-        SetColor(15, 9);
 
         while (true) {
             hideCursor();
@@ -3540,8 +3548,8 @@ int veDanhSachHD(DS_NHANVIEN &dsnv, int viTriBang, PTRHOADON &hdDangChon, NHANVI
     nvDangChon = NULL;
     int count = 0;
     
-    int start = (viTriBang / PAGE_SZ) * PAGE_SZ;
-    int end = start + PAGE_SZ;
+    int start = (viTriBang / PAGE_HD) * PAGE_HD;
+    int end = start + PAGE_HD;
     int dong = 0;
     
     for(int i = 0; i < dsnv.soluong; i++){
@@ -3561,7 +3569,7 @@ int veDanhSachHD(DS_NHANVIEN &dsnv, int viTriBang, PTRHOADON &hdDangChon, NHANVI
     }
     
     SetColor(15, 9);
-    for(int i = dong; i < PAGE_SZ; i++){
+    for(int i = dong; i < PAGE_HD; i++){
     	gotoxy(LX + 1, LY + 9 + i);
     	printf("%-79s", " ");
 	}
