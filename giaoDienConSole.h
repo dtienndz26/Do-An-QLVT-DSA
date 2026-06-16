@@ -454,7 +454,7 @@ bool XuLyThemVT(PTRVATTU &root, PTRVATTU* &mangPhu, int &n, char* searchStr, int
                     int l = strlen(vtMoi.MAVT);
                     if(l < 9){
                         if(nut >= 'a' && nut <= 'z') nut -= 32;
-                        if((nut >= 'A' && nut <= 'Z') || (nut >= '0' && nut <= '9') || nut == '-' || nut == '_'){
+                        if((nut >= 'A' && nut <= 'Z') || (nut >= '0' && nut <= '9')){
 				            vtMoi.MAVT[l] = nut;
 				            vtMoi.MAVT[l+1] = '\0';
 				        }
@@ -2848,7 +2848,7 @@ void XuLyThemNV(DS_NHANVIEN &dsnv, char* searchStr, int &viTriBang, Undo_StackNV
                     if(l < 10){
                         char c = nut;
                         if(c >= 'a' && c <= 'z') c -= 32;
-                        if((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'){
+                        if((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')){
                             ma[l] = c; ma[l+1] = '\0';
                         }
                     }
